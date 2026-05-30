@@ -50,6 +50,54 @@ public abstract class Listing {
 
     @OneToMany(mappedBy = "candidate_listing", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Candidate> candidates;
+
+    public Listing() {};
+
+    public Long getListing_id() {
+        return listing_id;
+    }
+
+
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getDate_created() {
+        return date_created;
+    }
+
+    public void setDate_created(LocalDateTime date_created) {
+        this.date_created = date_created;
+    }
+
+    public User getListings_user() {
+        return listings_user;
+    }
+
+    public void setListings_user(User listings_user) {
+        this.listings_user = listings_user;
+    }
+
+    public Object getObject() {
+        return object;
+    }
+
+    public void setObject(Object object) {
+        this.object = object;
+    }
+
+    public List<Candidate> getCandidates() {
+        return candidates;
+    }
+
+    public void setCandidates(List<Candidate> candidates) {
+        this.candidates = candidates;
+    }
     
 
 

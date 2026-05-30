@@ -29,9 +29,6 @@ public class ObjectImage {
 
     public ObjectImage(){};
 
-    public Long getImage_id() {
-        return image_id;
-    }
 
     public void setImage_id(Long image_id) {
         this.image_id = image_id;

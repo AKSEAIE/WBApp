@@ -38,4 +38,45 @@ public class Candidate {
     @JoinColumn(name="listing_owner_id")
     private User owner;
 
+    public Candidate(){};
+
+    public Long getCandidate_id() {
+        return candidate_id;
+    }
+
+    
+
+    public CandidateStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(CandidateStatus status) {
+        this.status = status;
+    }
+
+    public Listing getCandidate_listing() {
+        return candidate_listing;
+    }
+
+    public void setCandidate_listing(Listing candidate_listing) {
+        this.candidate_listing = candidate_listing;
+    }
+
+    public User getInitiator() {
+        return initiator;
+    }
+
+    public void setInitiator(User initiator) {
+        this.initiator = initiator;
+    }
+
+    public User getOwner() {
+        return owner;
+    }
+
+    public void setOwner(User owner) {
+        this.owner = owner;
+    }
+
+    
 }

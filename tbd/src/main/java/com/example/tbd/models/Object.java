@@ -56,10 +56,6 @@ public abstract class Object {
         return object_id;
     }
 
-    public void setObject_id(Long object_id) {
-        this.object_id = object_id;
-    }
-
     public String getName() {
         return name;
     }
