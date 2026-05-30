@@ -31,18 +31,18 @@ public abstract class Listing {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long listing_id;
+    private Long listingId;
     
     @Enumerated(EnumType.STRING)
     @Column(nullable=false)
     private Status status;
 
     @Column(nullable=false)
-    private LocalDateTime date_created;
+    private LocalDateTime dateCreated;
 
     @ManyToOne
     @JoinColumn(name="user_id")
-    private User listings_user;
+    private User listingsUser;
 
     @OneToOne
     @JoinColumn(name="object_id")
@@ -54,7 +54,7 @@ public abstract class Listing {
     public Listing() {};
 
     public Long getListing_id() {
-        return listing_id;
+        return listingId;
     }
 
 
@@ -68,19 +68,19 @@ public abstract class Listing {
     }
 
     public LocalDateTime getDate_created() {
-        return date_created;
+        return dateCreated;
     }
 
     public void setDate_created(LocalDateTime date_created) {
-        this.date_created = date_created;
+        this.dateCreated = date_created;
     }
 
     public User getListings_user() {
-        return listings_user;
+        return listingsUser;
     }
 
     public void setListings_user(User listings_user) {
-        this.listings_user = listings_user;
+        this.listingsUser = listings_user;
     }
 
     public Object getObject() {

@@ -20,7 +20,7 @@ public class Candidate {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long candidate_id;
+    private Long candidateId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable=false)
@@ -28,7 +28,7 @@ public class Candidate {
     
     @ManyToOne
     @JoinColumn(name="listing_id")
-    private Listing candidate_listing;
+    private Listing candidateListing;
 
     @ManyToOne
     @JoinColumn(name="initiator_id")
@@ -41,7 +41,7 @@ public class Candidate {
     public Candidate(){};
 
     public Long getCandidate_id() {
-        return candidate_id;
+        return candidateId;
     }
 
     
@@ -55,11 +55,11 @@ public class Candidate {
     }
 
     public Listing getCandidate_listing() {
-        return candidate_listing;
+        return candidateListing;
     }
 
     public void setCandidate_listing(Listing candidate_listing) {
-        this.candidate_listing = candidate_listing;
+        this.candidateListing = candidate_listing;
     }
 
     public User getInitiator() {

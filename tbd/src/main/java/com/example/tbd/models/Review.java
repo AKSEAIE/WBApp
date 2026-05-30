@@ -20,24 +20,24 @@ public class Review {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long review_id;
+    private Long reviewId;
 
     @Column(nullable=false)
     private int stars;
     
     @Column(length=2000, nullable=true)
-    private String review_text;
+    private String reviewText;
 
     @Column(nullable=false)
-    private LocalDateTime date_created;
+    private LocalDateTime dateCreated;
 
     @ManyToOne
     @JoinColumn(name="reviewer_id")
-    private User reviewer_user;
+    private User reviewerUser;
 
     @ManyToOne
     @JoinColumn(name="reviewee_id")
-    private User reviewee_user;
+    private User revieweeUser;
 
     @OneToMany(mappedBy="reviews", cascade=CascadeType.ALL, orphanRemoval = true)
     private List<Interaction> interactions;
@@ -45,7 +45,7 @@ public class Review {
     public Review(){};
 
     public Long getReview_id() {
-        return review_id;
+        return reviewId;
     }
 
     public int getStars() {
@@ -57,35 +57,35 @@ public class Review {
     }
 
     public String getReview_text() {
-        return review_text;
+        return reviewText;
     }
 
     public void setReview_text(String review_text) {
-        this.review_text = review_text;
+        this.reviewText = review_text;
     }
 
     public LocalDateTime getDate_created() {
-        return date_created;
+        return dateCreated;
     }
 
     public void setDate_created(LocalDateTime date_created) {
-        this.date_created = date_created;
+        this.dateCreated = date_created;
     }
 
     public User getReviewer_user() {
-        return reviewer_user;
+        return reviewerUser;
     }
 
     public void setReviewer_user(User reviewer_user) {
-        this.reviewer_user = reviewer_user;
+        this.reviewerUser = reviewer_user;
     }
 
     public User getReviewee_user() {
-        return reviewee_user;
+        return revieweeUser;
     }
 
     public void setReviewee_user(User reviewee_user) {
-        this.reviewee_user = reviewee_user;
+        this.revieweeUser = reviewee_user;
     }
 
     public List<Interaction> getInteractions() {

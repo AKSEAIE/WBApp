@@ -15,47 +15,46 @@ public class ObjectImage {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long image_id;
+    private Long imageId;
 
     @Column(length=200, nullable=false)
-    private String image_url;
+    private String imageUrl;
 
     @Column(nullable=false)
-    private int display_order=0;
+    private int displayOrder=0;
 
     @ManyToOne
-    @JoinColumn(name="object_object_image")
-    private Object images_object;
+    @JoinColumn(name="object_id")
+    private Object imagesObject;
 
     public ObjectImage(){};
 
-
-    public void setImage_id(Long image_id) {
-        this.image_id = image_id;
+    public Long getImage_id() {
+        return imageId;
     }
 
     public String getImage_url() {
-        return image_url;
+        return imageUrl;
     }
 
     public void setImage_url(String image_url) {
-        this.image_url = image_url;
+        this.imageUrl = image_url;
     }
 
     public int getDisplay_order() {
-        return display_order;
+        return displayOrder;
     }
 
     public void setDisplay_order(int display_order) {
-        this.display_order = display_order;
+        this.displayOrder = display_order;
     }
 
     public Object getObject() {
-        return images_object;
+        return imagesObject;
     }
 
     public void setObject(Object object) {
-        this.images_object = object;
+        this.imagesObject = object;
     }
     
 }

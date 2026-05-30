@@ -27,7 +27,7 @@ public abstract class Object {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long object_id;
+    private Long objectId;
 
     @Column(length=200, nullable=false)
     private String name;
@@ -53,7 +53,7 @@ public abstract class Object {
     public Object(){}
 
     public Long getObject_id() {
-        return object_id;
+        return objectId;
     }
 
     public String getName() {

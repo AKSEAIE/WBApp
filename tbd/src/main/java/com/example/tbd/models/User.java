@@ -17,19 +17,19 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long user_id;
+    private Long userId;
 
     @Column(length=100, nullable=false)
-    private String first_name;
+    private String firstName;
 
     @Column(length=100, nullable=false)
-    private String last_name;
+    private String lastName;
 
     @Column(length=100, nullable=false, unique = true)
     private String email;
 
     @Column(length=20, nullable=false)
-    private String phone_number;
+    private String phoneNumber;
 
     @Column(nullable=false, length=50)
     private String location;
@@ -41,39 +41,38 @@ public class User {
     private List<Listing> listings;
 
     @OneToMany(mappedBy = "initiator", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Candidate> initiator_candidates;
+    private List<Candidate> initiatorCandidates;
 
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Candidate> owner_candidates;
+    private List<Candidate> ownerCandidates;
 
     @OneToMany(mappedBy="reviewer_user")
-    private List<Review> reviewers_list;
+    private List<Review> reviewersList;
 
     @OneToMany(mappedBy="reviewe_users")
-    private List<Review> reviewees_list;
+    private List<Review> revieweesList;
 
     public User(){}
 
     public Long getUser_id() {
-        return user_id;
+        return userId;
     }
-
 
 
     public String getFirst_name() {
-        return first_name;
+        return firstName;
     }
 
     public void setFirst_name(String first_name) {
-        this.first_name = first_name;
+        this.firstName = first_name;
     }
 
     public String getLast_name() {
-        return last_name;
+        return lastName;
     }
 
     public void setLast_name(String last_name) {
-        this.last_name = last_name;
+        this.lastName = last_name;
     }
 
     public String getEmail() {
@@ -85,11 +84,11 @@ public class User {
     }
 
     public String getPhone_number() {
-        return phone_number;
+        return phoneNumber;
     }
 
     public void setPhone_number(String phone_number) {
-        this.phone_number = phone_number;
+        this.phoneNumber = phone_number;
     }
 
     public String getLocation() {

@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name="post_objects")
-@PrimaryKeyJoinColumn(name="object_id")
+@PrimaryKeyJoinColumn(name="objectId")
 @DiscriminatorValue("SALE")
 public class PostObject extends Object{
 
@@ -27,7 +27,7 @@ public class PostObject extends Object{
     private int quantity=1;
 
     @Column(nullable=false)
-    private boolean messaging_allowed=false;
+    private boolean messagingAllowed=false;
 
     public PostObject(){};
 
@@ -56,11 +56,11 @@ public class PostObject extends Object{
     }
 
     public boolean isMessaging_allowed() {
-        return messaging_allowed;
+        return messagingAllowed;
     }
 
     public void setMessaging_allowed(boolean messaging_allowed) {
-        this.messaging_allowed = messaging_allowed;
+        this.messagingAllowed = messaging_allowed;
     }
 
 

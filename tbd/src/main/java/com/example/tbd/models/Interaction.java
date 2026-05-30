@@ -18,16 +18,16 @@ public class Interaction {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long interaction_id;
+    private Long interactionId;
 
     @Column(nullable=false)
-    private boolean initiator_confirmed=false;
+    private boolean initiatorConfirmed=false;
 
     @Column(nullable=false)
-    private boolean owner_confirmed=false;
+    private boolean ownerConfirmed=false;
 
     @Column(nullable=false)
-    private LocalDateTime date_created;
+    private LocalDateTime dateCreated;
 
     @OneToOne
     @JoinColumn(name="candidate_id")
@@ -41,31 +41,31 @@ public class Interaction {
     public Interaction(){};
 
     public Long getInteraction_id() {
-        return interaction_id;
+        return interactionId;
     }
     
     public boolean isInitiator_confirmed() {
-        return initiator_confirmed;
+        return initiatorConfirmed;
     }
 
     public void setInitiator_confirmed(boolean initiator_confirmed) {
-        this.initiator_confirmed = initiator_confirmed;
+        this.initiatorConfirmed = initiator_confirmed;
     }
 
     public boolean isOwner_confirmed() {
-        return owner_confirmed;
+        return ownerConfirmed;
     }
 
     public void setOwner_confirmed(boolean owner_confirmed) {
-        this.owner_confirmed = owner_confirmed;
+        this.ownerConfirmed = owner_confirmed;
     }
 
     public LocalDateTime getDate_created() {
-        return date_created;
+        return dateCreated;
     }
 
     public void setDate_created(LocalDateTime date_created) {
-        this.date_created = date_created;
+        this.dateCreated = date_created;
     }
 
     public Candidate getCandidate() {
