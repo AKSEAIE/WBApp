@@ -1,0 +1,104 @@
+package com.example.tbd.models;
+
+import java.util.List;
+import java.util.Locale.Category;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name="objects")
+@Inheritance(strategy = InheritanceType.JOINED)
+@DiscriminatorColumn(name="object_type", discriminatorType = DiscriminatorType.STRING)
+public abstract class Object {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long object_id;
+
+    @Column(length=200, nullable=false)
+    private String name;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(length=100, nullable=false)
+    private Category category;
+
+    @Column(length=200, nullable = false)
+    private String location;
+
+    @Column(length=300, nullable=false)
+    private String image;
+
+
+    @ManyToOne
+    @JoinColumn(name="user_id")
+    private User user;
+
+    @OneToMany(mappedBy = "images_object", cascade=CascadeType.ALL, orphanRemoval = true)
+    private List<ObjectImage> images;
+    
+    public Object(){}
+
+    public Long getObject_id() {
+        return object_id;
+    }
+
+    public void setObject_id(Long object_id) {
+        this.object_id = object_id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    };
+    
+    
+}
