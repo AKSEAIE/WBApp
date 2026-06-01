@@ -1,7 +1,9 @@
 package com.example.tbd.models;
 
 import java.util.List;
-import java.util.Locale.Category;
+
+import com.example.tbd.enums.Category;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -32,6 +34,9 @@ public abstract class Object {
     @Column(length=200, nullable=false)
     private String name;
     
+    @Column(nullable=false)
+    private Double price;
+
     @Enumerated(EnumType.STRING)
     @Column(length=100, nullable=false)
     private Category category;
@@ -62,6 +67,22 @@ public abstract class Object {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    public List<ObjectImage> getImages() {
+        return images;
+    }
+
+    public void setImages(List<ObjectImage> images) {
+        this.images = images;
     }
 
     public Category getCategory() {

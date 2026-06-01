@@ -3,7 +3,7 @@ package com.example.tbd.models;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.example.tbd.extra.Status;
+import com.example.tbd.enums.Status;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

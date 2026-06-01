@@ -2,9 +2,13 @@ package com.example.tbd.models;
 
 import java.util.List;
 
+import com.example.tbd.enums.UserLocation;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -28,11 +32,9 @@ public class User {
     @Column(length=100, nullable=false, unique = true)
     private String email;
 
-    @Column(length=20, nullable=false)
-    private String phoneNumber;
-
+    @Enumerated(EnumType.STRING)
     @Column(nullable=false, length=50)
-    private String location;
+    private UserLocation location;
 
     @OneToMany(mappedBy = "object_user", cascade=CascadeType.ALL, orphanRemoval = true)
     private List<Object> objects;
@@ -59,19 +61,19 @@ public class User {
     }
 
 
-    public String getFirst_name() {
+    public String getFirstName() {
         return firstName;
     }
 
-    public void setFirst_name(String first_name) {
+    public void setFirstName(String first_name) {
         this.firstName = first_name;
     }
 
-    public String getLast_name() {
+    public String getLastName() {
         return lastName;
     }
 
-    public void setLast_name(String last_name) {
+    public void setLastName(String last_name) {
         this.lastName = last_name;
     }
 
@@ -83,19 +85,11 @@ public class User {
         this.email = email;
     }
 
-    public String getPhone_number() {
-        return phoneNumber;
-    }
-
-    public void setPhone_number(String phone_number) {
-        this.phoneNumber = phone_number;
-    }
-
-    public String getLocation() {
+    public UserLocation getLocation() {
         return location;
     }
 
-    public void setLocation(String location) {
+    public void setLocation(UserLocation location) {
         this.location = location;
     }
 

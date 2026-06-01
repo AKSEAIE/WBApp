@@ -1,6 +1,6 @@
 package com.example.tbd.models;
 
-import com.example.tbd.extra.CandidateStatus;
+import com.example.tbd.enums.CandidateStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
