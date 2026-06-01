@@ -1,6 +1,7 @@
 package com.example.tbd.models;
 
-import java.util.concurrent.locks.Condition;
+
+import com.example.tbd.enums.Condition;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
