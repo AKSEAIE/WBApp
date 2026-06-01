@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.example.tbd.enums.UserLocation;
 import com.example.tbd.models.User;
 
 public interface UserDAO extends JpaRepository<User, Long> {
@@ -15,20 +16,22 @@ public interface UserDAO extends JpaRepository<User, Long> {
     List<User> findAll();
 
 
-    @Query("SELECT u FROM User u WHERE u.first_name =:first_name AND u.last_name =: last_name")
-    List<User> findByName(@Param("first_name") String firstName, @Param("last_name") String lastName);
+    @Query("SELECT u FROM User u WHERE LOWER(CONCAT(u.firstName, ' ', u.lastName)) LIKE LOWER(CONCAT('%', :name , '%'))")
+    List<User> findByName(@Param("name") String name);
 
-    Optional<User> findById(Long userId);
+    Optional<User> findByUserId(Long userId);
 
-    int updateByEmail(String email);
+    int updateByEmail(Long userId, String email);
 
-    int updateByLocation(String location);
+    int updateByLocation(Long userId, UserLocation location);
 
-    int updateByFirstName(String firstName);
+    int updateByFirstName(Long userId,String firstName);
 
-    int updateByLastName(String lastName);
+    int updateByLastName(Long userId,String lastName);
 
-    void deleteById(Long userId);
+    void deleteByUserId(Long userId);
+
+    boolean existsByEmail(String email);
     
 
 

@@ -2,21 +2,22 @@ package com.example.tbd.repositories;
 
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import com.example.tbd.extra.Category;
-import com.example.tbd.extra.Condition;
+import com.example.tbd.enums.Category;
+import com.example.tbd.enums.Condition;
 import com.example.tbd.models.PostObject;
 
 public interface PostObjectDAO extends JpaRepository<PostObject, Long> {
 
     Optional<PostObject> findByObjectId(Long objectId);
+
+    List<PostObject> findAll();
     
-    List<PostObject> findByName(String name);
+
+    @Query("SELECT po FROM PostObject po WHERE LOWER(po.name) LIKE LOWER(:name)")
+    List<PostObject> findByName(@Param("name") String name);
     
     List<PostObject> findByPriceBetween(int min, int max);
 
@@ -27,10 +28,6 @@ public interface PostObjectDAO extends JpaRepository<PostObject, Long> {
     List<PostObject> findByMessagingAllowed(boolean allowed);
 
 
-    @Modifying
-    @Query("UPDATE PostObject po set po.name = :name, po.price = :price, po.category = :category, po.condition = :condition, po.description = :description WHERE po.objectId = :objectId")
-    int updateObject(@Param("objectId") Long objectId ,@Param("name") String name, @Param("price") Double price, @Param("category") Category category, @Param("condition") Condition condition, @Param("description") String description);
 
-
-    void deleteById(Long objectId);
+    void deleteByObjectId(Long objectId);
 }

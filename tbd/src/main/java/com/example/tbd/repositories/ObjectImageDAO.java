@@ -8,8 +8,9 @@ import com.example.tbd.models.ObjectImage;
 
 public interface ObjectImageDAO extends JpaRepository<ObjectImage, Long>{
 
-    Optional<ObjectImage> findByImageId(Long imageId);
+    Optional<ObjectImage> findByObjectId(Long objectId);
 
-    int updateByImageUrl(String imageUrl);
+
+    void deleteByImageId(Long imageId);
 
 }

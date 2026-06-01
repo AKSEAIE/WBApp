@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.example.tbd.extra.CandidateStatus;
+import com.example.tbd.enums.CandidateStatus;
 import com.example.tbd.models.Candidate;
 
 public interface CandidateDAO extends JpaRepository<Candidate, Long>{
