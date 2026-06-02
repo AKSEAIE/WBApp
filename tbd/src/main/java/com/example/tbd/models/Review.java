@@ -44,7 +44,7 @@ public class Review {
 
     public Review(){};
 
-    public Long getReview_id() {
+    public Long getReviewId() {
         return reviewId;
     }
 
@@ -56,15 +56,15 @@ public class Review {
         this.stars = stars;
     }
 
-    public String getReview_text() {
+    public String getReviewText() {
         return reviewText;
     }
 
-    public void setReview_text(String review_text) {
+    public void setReviewText(String review_text) {
         this.reviewText = review_text;
     }
 
-    public LocalDateTime getDate_created() {
+    public LocalDateTime getDateCreated() {
         return dateCreated;
     }
 
@@ -72,19 +72,19 @@ public class Review {
         this.dateCreated = date_created;
     }
 
-    public User getReviewer_user() {
+    public User getReviewerUser() {
         return reviewerUser;
     }
 
-    public void setReviewer_user(User reviewer_user) {
+    public void setReviewerUser(User reviewer_user) {
         this.reviewerUser = reviewer_user;
     }
 
-    public User getReviewee_user() {
+    public User getRevieweeUser() {
         return revieweeUser;
     }
 
-    public void setReviewee_user(User reviewee_user) {
+    public void setRevieweeUser(User reviewee_user) {
         this.revieweeUser = reviewee_user;
     }
 
