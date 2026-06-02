@@ -2,7 +2,6 @@ package com.example.tbd.services;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.tbd.enums.UserLocation;
 import com.example.tbd.models.User;
 import com.example.tbd.repositories.UserDAO;
+import com.example.tbd.utilities.Validation;
 
 @Transactional
 @Service
@@ -24,10 +24,6 @@ public class UserService {
     }
 
 
-    private boolean nameValidation(String value){
-        Pattern namePattern = Pattern.compile("^[a-zA-Z]+$");
-        return namePattern.matcher(value).find();
-    }
 
     public List<User> getAllUsers(){
         return this.userDAO.findAll();
@@ -52,11 +48,11 @@ public class UserService {
             throw new RuntimeException("Email Already in Use");
         }
 
-        if(!nameValidation(newUser.getFirstName())){//Will check that name is only letters no spaces, or numbers or anything else
+        if(!Validation.nameValidation(newUser.getFirstName())){//Will check that name is only letters no spaces, or numbers or anything else
             throw new RuntimeException("First Name is invalid format: Only letters");
         }
 
-        if(!nameValidation((newUser.getLastName()))){//Will check 
+        if(!Validation.nameValidation((newUser.getLastName()))){//Will check 
             throw new RuntimeException("Last Name is invalid format: Only letters");
         }
 
@@ -88,7 +84,7 @@ public class UserService {
      public int updateFirstName(Long id, String firstName){
         User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
 
-        if(!nameValidation(firstName)){
+        if(!Validation.nameValidation(firstName)){
             throw new RuntimeException("First Name is invalid format: Only letters");
         }
 
@@ -97,7 +93,7 @@ public class UserService {
      public int updateLastName(Long id, String lastName){
         User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
 
-       if(!nameValidation(lastName)){
+       if(!Validation.nameValidation(lastName)){
             throw new RuntimeException("Lasr Name is invalid format: Only letters");
         }
 
