@@ -15,9 +15,5 @@ public interface ReviewDAO extends JpaRepository<Review, Long> {
 
     List<Review> findByStarsBetween(int start, int end);
     
-    List<Review> findByDateCreated(LocalDateTime dateMade);
-
-
-    List<Review> findByRevieweeId(Long userId);
 
 }
