@@ -20,5 +20,12 @@ public interface CandidateDAO extends JpaRepository<Candidate, Long>{
     List<Candidate> findByName(@Param("name") String name);
 
 
+    @Query("UPDATE Candidate c SET c.Status = DISMISSED WHERE c.candidateListing.listingId != :listingId")
+    int updateAllStatusToDismissedByListingId(@Param("id")Long listingId);
+
+    @Query("SELECT c FROM Candidate c WHERE c.candidateListing.listingId = :listingId AND c.candidateListing.listingsUser.userId = :initiator")
+    Optional<Candidate> findCandidateByListingIdAndUserId(@Param("listingId ")Long listingId , @Param("initiator")Long userId);
+
+
 
 }
