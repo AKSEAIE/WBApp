@@ -53,7 +53,7 @@ public abstract class Listing {
 
     public Listing() {};
 
-    public Long getListing_id() {
+    public Long getListingId() {
         return listingId;
     }
 
@@ -67,19 +67,19 @@ public abstract class Listing {
         this.status = status;
     }
 
-    public LocalDateTime getDate_created() {
+    public LocalDateTime getDateCreated() {
         return dateCreated;
     }
 
-    public void setDate_created(LocalDateTime date_created) {
+    public void setDateCreated(LocalDateTime date_created) {
         this.dateCreated = date_created;
     }
 
-    public User getListings_user() {
+    public User getListingsUser() {
         return listingsUser;
     }
 
-    public void setListings_user(User listings_user) {
+    public void setListingsUser(User listings_user) {
         this.listingsUser = listings_user;
     }
 

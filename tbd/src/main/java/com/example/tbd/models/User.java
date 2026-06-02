@@ -56,7 +56,7 @@ public class User {
 
     public User(){}
 
-    public Long getUser_id() {
+    public Long getUserId() {
         return userId;
     }
 

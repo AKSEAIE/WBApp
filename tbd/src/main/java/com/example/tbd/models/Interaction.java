@@ -34,37 +34,37 @@ public class Interaction {
     private Candidate candidate;
 
     @ManyToOne
-    @JoinColumn(name="interaction_id")
+    @JoinColumn(name="review_id")
     private Review reviews;
 
 
     public Interaction(){};
 
-    public Long getInteraction_id() {
+    public Long getInteractionId() {
         return interactionId;
     }
     
-    public boolean isInitiator_confirmed() {
+    public boolean isInitiatorConfirmed() {
         return initiatorConfirmed;
     }
 
-    public void setInitiator_confirmed(boolean initiator_confirmed) {
+    public void setInitiatorConfirmed(boolean initiator_confirmed) {
         this.initiatorConfirmed = initiator_confirmed;
     }
 
-    public boolean isOwner_confirmed() {
+    public boolean isOwnerConfirmed() {
         return ownerConfirmed;
     }
 
-    public void setOwner_confirmed(boolean owner_confirmed) {
+    public void setOwnerConfirmed(boolean owner_confirmed) {
         this.ownerConfirmed = owner_confirmed;
     }
 
-    public LocalDateTime getDate_created() {
+    public LocalDateTime getDateCreated() {
         return dateCreated;
     }
 
-    public void setDate_created(LocalDateTime date_created) {
+    public void setDateCreated(LocalDateTime date_created) {
         this.dateCreated = date_created;
     }
 

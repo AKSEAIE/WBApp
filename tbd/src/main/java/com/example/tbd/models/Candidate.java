@@ -40,7 +40,7 @@ public class Candidate {
 
     public Candidate(){};
 
-    public Long getCandidate_id() {
+    public Long getCandidateId() {
         return candidateId;
     }
 
@@ -54,11 +54,11 @@ public class Candidate {
         this.status = status;
     }
 
-    public Listing getCandidate_listing() {
+    public Listing getCandidateListing() {
         return candidateListing;
     }
 
-    public void setCandidate_listing(Listing candidate_listing) {
+    public void setCandidateListing(Listing candidate_listing) {
         this.candidateListing = candidate_listing;
     }
 
