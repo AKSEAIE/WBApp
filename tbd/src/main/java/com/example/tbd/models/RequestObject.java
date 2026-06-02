@@ -12,28 +12,8 @@ import jakarta.persistence.Table;
 @DiscriminatorValue("REQUEST")
 public class RequestObject extends Object{
 
-    @Column(length=3000, nullable=false)
-    private String description;
-
-    @Column(nullable=false)
-    private int quantity=1;
 
     public RequestObject(){};
 
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-    }
 
 }

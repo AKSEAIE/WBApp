@@ -41,6 +41,13 @@ public abstract class Object {
     @Column(length=100, nullable=false)
     private Category category;
 
+    @Column(nullable=false)
+    private int quantity=1;
+
+    @Column(length=3000, nullable=false)
+    private String description;
+
+
     @Column(length=200, nullable = false)
     private String location;
 
@@ -75,6 +82,22 @@ public abstract class Object {
 
     public void setPrice(Double price) {
         this.price = price;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public List<ObjectImage> getImages() {
