@@ -12,4 +12,25 @@ public final class Validation {
         return namePattern.matcher(value).find();
     }
 
+    public static String objectTypeValidation(String type){
+         if(type.equalsIgnoreCase("SALE")){
+            return "SALE";
+        }
+        else if(type.equalsIgnoreCase("REQUEST")){
+            return "REQUEST";
+        }
+
+        throw new RuntimeException("Error could not be found");
+    }
+
+    public static boolean priceValidation(Double min, Double max){
+        if(min == null){min = 0.00;}
+        if(max == null){max = 10000000.00;}
+
+        if(min > 0 || max > 10000000 || min > max){
+            return false;
+        }
+
+        return true;
+    }
 }
