@@ -1,13 +1,12 @@
 package com.example.tbd.services;
 
 import java.util.List;
-import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.tbd.RequestDTOS.User.UserCreationRequest;
 import com.example.tbd.RequestDTOS.User.UserUpdateRequest;
-import com.example.tbd.enums.UserLocation;
 import com.example.tbd.models.User;
 import com.example.tbd.repositories.UserDAO;
 import com.example.tbd.utilities.Validation;
@@ -39,10 +38,9 @@ public class UserService {
     }
 
 
-    public User saveNewUser(User newUser){
+    public User saveNewUser(UserCreationRequest newUser){
         User toBeSaved = new User();
-        
-        
+    
 
         if(this.userDAO.existsByEmail(newUser.getEmail())){
             throw new RuntimeException("Email Already in Use");
