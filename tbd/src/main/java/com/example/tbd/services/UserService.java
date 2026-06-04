@@ -2,11 +2,11 @@ package com.example.tbd.services;
 
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.tbd.RequestDTOS.User.UserUpdateRequest;
 import com.example.tbd.enums.UserLocation;
 import com.example.tbd.models.User;
 import com.example.tbd.repositories.UserDAO;
@@ -33,8 +33,8 @@ public class UserService {
         return this.userDAO.findByName(name);
     }
 
-    public Optional<User> findByUserId(Long id){
-        Optional<User> requestedUser = Optional.of(this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist")));
+    public User findByUserId(Long id){
+        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
         return requestedUser;
     }
 
@@ -66,38 +66,13 @@ public class UserService {
     }
 
 
-    public int updateEmail(Long id, String email){
+    public void updateUserInfo(Long id, UserUpdateRequest updUser){
         User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
+        requestedUser.setFirstName(updUser.getFirstName());
+        requestedUser.setLastName(updUser.getLastName());
+        requestedUser.setLocation(updUser.getLocation());
 
-        if(this.userDAO.existsByEmail(email)){//Check whether the requested email change is already in database
-            throw new RuntimeException("Email already in use");
-        }
-
-        return this.userDAO.updateByEmail(id, email);
-    }
-     public int updateLocation(Long id, UserLocation location){
-        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
-
-
-        return this.userDAO.updateByLocation(id, location);
-    }
-     public int updateFirstName(Long id, String firstName){
-        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
-
-        if(!Validation.nameValidation(firstName)){
-            throw new RuntimeException("First Name is invalid format: Only letters");
-        }
-
-        return this.userDAO.updateByFirstName(id, firstName);
-    }
-     public int updateLastName(Long id, String lastName){
-        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
-
-       if(!Validation.nameValidation(lastName)){
-            throw new RuntimeException("Lasr Name is invalid format: Only letters");
-        }
-
-        return this.userDAO.updateByEmail(id, lastName);
+        this.userDAO.save(requestedUser);
     }
 
     public void deleteUserById(Long id){
