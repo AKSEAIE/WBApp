@@ -26,6 +26,10 @@ public class ObjectImageService {
     }
 
 
+    public ObjectImage createObjectImage(Long objectId, ObjectImage objImage){
+        return null;
+    }
+
     public void deleteByImageId(Long imageId){
         ObjectImage requestedImage = this.oImageDAO.findByObjectId(imageId).orElseThrow(()-> new RuntimeException("No image found"));
 
