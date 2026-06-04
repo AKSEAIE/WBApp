@@ -2,6 +2,9 @@ package com.example.tbd.services;
 
 import java.util.List;
 
+import com.example.tbd.RequestDTOS.Object.ObjectCreationRequest;
+import com.example.tbd.RequestDTOS.Object.PostObjectCreationRequest;
+import com.example.tbd.RequestDTOS.Object.RequestObjectCreationRequest;
 import com.example.tbd.enums.Category;
 import com.example.tbd.models.Object;
 import com.example.tbd.models.PostObject;
@@ -37,7 +40,7 @@ public class ObjectService {
         return requestedObject;
     }
     
-    private void setter(Object toBeSaved, Object setterObject, User user){
+    private void setter(Object toBeSaved, ObjectCreationRequest setterObject){
             toBeSaved.setName(setterObject.getName());
             toBeSaved.setCategory(setterObject.getCategory());
             toBeSaved.setPrice(setterObject.getPrice());
@@ -45,17 +48,9 @@ public class ObjectService {
             toBeSaved.setImage(setterObject.getImage());//may need to be changed
             toBeSaved.setLocation(setterObject.getLocation());
             toBeSaved.setQuantity(setterObject.getQuantity());
-            toBeSaved.setUser(user);
-
     }
 
-    private void updateSharedFields(Object newObject, Object updateObject) {
-    if (newObject.getName() != null) updateObject.setName(newObject.getName());
-    if (newObject.getPrice() != null) updateObject.setPrice(newObject.getPrice());
-    if (newObject.getCategory() != null)updateObject.setCategory(newObject.getCategory());
-    if (newObject.getLocation() != null) updateObject.setLocation(newObject.getLocation());
-    if (newObject.getDescription() != null) updateObject.setDescription(newObject.getDescription());
-    }
+
 
     public List<Object> findAllObjectsOfSpecificType(String objectType){
        return this.objectDAO.findAll(Validation.objectTypeValidation(objectType));
@@ -77,38 +72,42 @@ public class ObjectService {
     }
 
 
-    public Object createObject(Object saveObject, Long userId){
+    public Object createPostObject(PostObjectCreationRequest saveObjectInfo, Long userId){
         User requestedUser = this.userDAO.findByUserId(userId).orElseThrow(()-> new RuntimeException("User does not exist"));
-        Object requestedObject = this.objectDAO.findByObjectAndUser(saveObject.getName(), saveObject.getUser().getUserId()).orElse(null);
+        Object requestedObject = this.objectDAO.findByObjectAndUser(saveObjectInfo.getName(), requestedUser.getUserId()).orElse(null);
         if(!(requestedObject == null)){
             requestedObject.setQuantity(requestedObject.getQuantity()+1);//Increase quantity by one
             return null;
         }
-        
 
-        if(saveObject instanceof PostObject){
-            PostObject toBeSaved = new PostObject();
-            PostObject reqObject = (PostObject)saveObject;
-            setter(toBeSaved, saveObject, requestedUser);
-            toBeSaved.setMessagingAllowed(reqObject.isMessagingAllowed());
-            toBeSaved.setCondition(reqObject.getCondition());
-            return this.pObjectDAO.save(toBeSaved);
+        PostObject reqObject = new PostObject();
+        setter(reqObject, saveObjectInfo);
+        reqObject.setUser(requestedUser);
+        return this.pObjectDAO.save(reqObject);
 
         }
-        else{
-            RequestObject toBeSaved = new RequestObject();
-            setter(toBeSaved, saveObject, requestedUser);
-            return this.objectDAO.save(toBeSaved);
+
+    public Object createRequestObject(RequestObjectCreationRequest saveObjectInfo, Long userId){
+        User requestedUser = this.userDAO.findByUserId(userId).orElseThrow(()-> new RuntimeException("User does not exist"));
+        Object requestedObject = this.objectDAO.findByObjectAndUser(saveObjectInfo.getName(), requestedUser.getUserId()).orElse(null);
+        if(!(requestedObject == null)){
+            requestedObject.setQuantity(requestedObject.getQuantity()+1);//Increase quantity by one
+            return null;
         }
+        RequestObject newRequestObject = new RequestObject();
+        setter(newRequestObject, saveObjectInfo);
+        newRequestObject.setUser(requestedUser);
+        return this.objectDAO.save(newRequestObject);
+
     }
 
-    public Object updateObject(Long updateObjectId, Object newObject){
+    public Object updateObject(Long updateObjectId, ObjectCreationRequest newObjectInfo){
         Object updateObject = this.objectDAO.findByObjectId(updateObjectId).orElseThrow(()->new RuntimeException("Object does not exist"));
-        updateSharedFields(newObject, updateObject);
+        setter(updateObject, newObjectInfo);
 
-        if(newObject instanceof PostObject){
+        if(updateObject instanceof PostObject){
             PostObject updObject = (PostObject)updateObject;
-            PostObject nObject = (PostObject)newObject;
+            PostObjectCreationRequest nObject = (PostObjectCreationRequest)newObjectInfo;
             if (nObject.getCondition() != null) updObject.setCondition(nObject.getCondition());
             updObject.setMessagingAllowed(nObject.isMessagingAllowed());
 
