@@ -1,11 +1,19 @@
 package com.example.tbd.services;
 
+import java.time.LocalDateTime;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.tbd.enums.Status;
+import com.example.tbd.models.Candidate;
 import com.example.tbd.models.Listing;
+import com.example.tbd.repositories.CandidateDAO;
 import com.example.tbd.repositories.ListingDAO;
+import com.example.tbd.models.Object;
+import com.example.tbd.models.PostListing;
+import com.example.tbd.models.PostObject;
+import com.example.tbd.models.RequestListing;
 
 import jakarta.transaction.Transactional;
 
@@ -14,11 +22,15 @@ import jakarta.transaction.Transactional;
 @Service
 public class ListingService {
 
+    private CandidateDAO candidateDAO;
+    private ObjectService objectService;
     private ListingDAO listingDAO;
 
     @Autowired
-    public ListingService(ListingDAO listingDAO){
+    public ListingService(ListingDAO listingDAO, ObjectService objectService, CandidateDAO candidateDAO){
         this.listingDAO = listingDAO;
+        this.candidateDAO = candidateDAO;
+        this.objectService = objectService;
     }
 
     public Listing findListingById(Long listingId){
@@ -27,8 +39,25 @@ public class ListingService {
 
     }
 
-    public Listing createListing(Listing newListing){
-        return null;
+    private void setter(Object assignedObject, Listing assignedListing){
+        assignedListing.setStatus(Status.LIVE);
+        assignedListing.setDateCreated(LocalDateTime.now());
+        assignedListing.setListingsUser(assignedObject.getUser());
+        assignedListing.setObject(assignedObject);
+    }
+
+    public Listing createListing(Listing newListing, Object objectMade, Long userId){
+        Object createdObject = this.objectService.createObject(objectMade, userId);
+        if(createdObject instanceof PostObject){
+            Listing createdListing = new PostListing();
+            setter(createdObject, createdListing);
+            return createdListing;
+        }
+        else{
+            Listing createdListing = new RequestListing();
+            setter(createdObject, createdListing);
+            return createdListing;
+        }
     }
 
 
@@ -39,6 +68,16 @@ public class ListingService {
         }
         requestedListing.setStatus(status);
         this.listingDAO.save(requestedListing);
+    }
+
+    public void addCandidate(Long listingId, Candidate candidate){
+        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing does not exist"));
+        if(this.candidateDAO.findCandidateByListingIdAndUserId(listingId, candidate.getInitiator().getUserId()).isPresent()){//Check whether a candidate already is within candidate list
+            throw new RuntimeException("Candidate already exists within this listing");
+        }
+        else{
+            requestedListing.addCandidate(candidate);
+        }
     }
 
      public void deleteByListingId(Long listingId){
