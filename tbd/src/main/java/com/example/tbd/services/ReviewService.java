@@ -1,6 +1,5 @@
 package com.example.tbd.services;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,14 +48,17 @@ public class ReviewService {
     }
 
     public Review createReview(Interaction interaction, Long userId, int stars, String reviewText){
+        if(!(interaction.isInitiatorConfirmed() && interaction.isOwnerConfirmed())){
+            throw new RuntimeException("Interaction must be successful for review to be made");
+        }
         User reviewer = this.userDAO.findByUserId(userId).orElseThrow(()-> new RuntimeException("User not found"));
         User reviewee;
 
-        if(reviewer.getUserId() == interaction.getCandidate().getInitiator().getUserId()){
+        if(reviewer.getUserId() == interaction.getCandidate().getInitiator().getUserId()){//If the reviewer was the initiator then we make the reviewee the owner
             reviewee = interaction.getCandidate().getOwner();
         }      
         else{
-            reviewee = interaction.getCandidate().getInitiator();
+            reviewee = interaction.getCandidate().getInitiator();//Otherwise, the reviewer must be the owner, and so the reviewee is the initiator
         }
         
         Review newReview = new Review();
