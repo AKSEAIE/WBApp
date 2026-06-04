@@ -90,7 +90,7 @@ public class ObjectService {
             PostObject toBeSaved = new PostObject();
             PostObject reqObject = (PostObject)saveObject;
             setter(toBeSaved, saveObject, requestedUser);
-            toBeSaved.setMessaging_allowed(reqObject.isMessaging_allowed());
+            toBeSaved.setMessagingAllowed(reqObject.isMessagingAllowed());
             toBeSaved.setCondition(reqObject.getCondition());
             return this.pObjectDAO.save(toBeSaved);
 
@@ -106,11 +106,22 @@ public class ObjectService {
         Object updateObject = this.objectDAO.findByObjectId(updateObjectId).orElseThrow(()->new RuntimeException("Object does not exist"));
         updateSharedFields(newObject, updateObject);
 
-        return null;
-        
+        if(newObject instanceof PostObject){
+            PostObject updObject = (PostObject)updateObject;
+            PostObject nObject = (PostObject)newObject;
+            if (nObject.getCondition() != null) updObject.setCondition(nObject.getCondition());
+            updObject.setMessagingAllowed(nObject.isMessagingAllowed());
 
+            return this.pObjectDAO.save(updObject);
+        }
+        return this.objectDAO.save(updateObject);
+    
         
     }
 
+    public void deleteObjectById(Long objectId){
+        Object requestedObject = this.objectDAO.findByObjectId(objectId).orElseThrow(()->new RuntimeException("Object does not exist"));
+        this.objectDAO.deleteByObjectId(objectId);
+    }
 
 }
