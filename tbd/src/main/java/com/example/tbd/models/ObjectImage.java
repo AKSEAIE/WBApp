@@ -29,24 +29,24 @@ public class ObjectImage {
 
     public ObjectImage(){};
 
-    public Long getImage_id() {
+    public Long getImageId() {
         return imageId;
     }
 
-    public String getImage_url() {
+    public String getImageUrl() {
         return imageUrl;
     }
 
-    public void setImage_url(String image_url) {
-        this.imageUrl = image_url;
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
-    public int getDisplay_order() {
+    public int getDisplayOrder() {
         return displayOrder;
     }
 
-    public void setDisplay_order(int display_order) {
-        this.displayOrder = display_order;
+    public void setDisplayOrder(int displayOrder) {
+        this.displayOrder = displayOrder;
     }
 
     public Object getObject() {
