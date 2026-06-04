@@ -64,7 +64,7 @@ public abstract class Object {
     
     public Object(){}
 
-    public Long getObject_id() {
+    public Long getObjectId() {
         return objectId;
     }
 

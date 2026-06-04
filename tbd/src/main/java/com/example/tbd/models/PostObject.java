@@ -37,11 +37,11 @@ public class PostObject extends Object{
         this.condition = condition;
     }
 
-    public boolean isMessaging_allowed() {
+    public boolean isMessagingAllowed() {
         return messagingAllowed;
     }
 
-    public void setMessaging_allowed(boolean messaging_allowed) {
+    public void setMessagingAllowed(boolean messaging_allowed) {
         this.messagingAllowed = messaging_allowed;
     }
 

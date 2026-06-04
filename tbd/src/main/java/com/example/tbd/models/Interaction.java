@@ -48,24 +48,24 @@ public class Interaction {
         return initiatorConfirmed;
     }
 
-    public void setInitiatorConfirmed(boolean initiator_confirmed) {
-        this.initiatorConfirmed = initiator_confirmed;
+    public void setInitiatorConfirmed(boolean initiatorConfirmed) {
+        this.initiatorConfirmed = initiatorConfirmed;
     }
 
     public boolean isOwnerConfirmed() {
         return ownerConfirmed;
     }
 
-    public void setOwnerConfirmed(boolean owner_confirmed) {
-        this.ownerConfirmed = owner_confirmed;
+    public void setOwnerConfirmed(boolean ownerConfirmed) {
+        this.ownerConfirmed = ownerConfirmed;
     }
 
     public LocalDateTime getDateCreated() {
         return dateCreated;
     }
 
-    public void setDateCreated(LocalDateTime date_created) {
-        this.dateCreated = date_created;
+    public void setDateCreated(LocalDateTime dateCreated) {
+        this.dateCreated = dateCreated;
     }
 
     public Candidate getCandidate() {

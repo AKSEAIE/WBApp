@@ -45,7 +45,6 @@ public class Candidate {
     }
 
     
-
     public CandidateStatus getStatus() {
         return status;
     }

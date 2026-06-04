@@ -71,16 +71,16 @@ public abstract class Listing {
         return dateCreated;
     }
 
-    public void setDateCreated(LocalDateTime date_created) {
-        this.dateCreated = date_created;
+    public void setDateCreated(LocalDateTime dateCreated) {
+        this.dateCreated = dateCreated;
     }
 
     public User getListingsUser() {
         return listingsUser;
     }
 
-    public void setListingsUser(User listings_user) {
-        this.listingsUser = listings_user;
+    public void setListingsUser(User listingsUser) {
+        this.listingsUser = listingsUser;
     }
 
     public Object getObject() {
@@ -95,11 +95,12 @@ public abstract class Listing {
         return candidates;
     }
 
-    public void setCandidates(List<Candidate> candidates) {
-        this.candidates = candidates;
+    public void addCandidate(Candidate candidate){
+        this.candidates.add(candidate);
+    }
     }
     
 
 
 
-}
+
