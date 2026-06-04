@@ -27,4 +27,6 @@ public interface ObjectDAO extends JpaRepository<Object, Long>{
 
     @Query("SELECT o FROM Object o WHERE o.user.userId = :userId AND LOWER(o.name) = LOWER(:name)")
     Optional<Object> findByObjectAndUser(@Param("name") String name, Long userId);
+
+    void deleteByObjectId(Long objectId);
 }
