@@ -4,7 +4,10 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import com.example.tbd.enums.Category;
 import com.example.tbd.models.Listing;
 
 
@@ -12,7 +15,16 @@ import com.example.tbd.models.Listing;
 public interface ListingDAO extends JpaRepository<Listing, Long>{
     Optional<Listing> findByListingId(Long listingId);
     List<Listing> findAll();
+
+    
+    @Query("SELECT l FROM Listing l WHERE TYPE(l.object) = :objectType AND LOWER(l.object.name) LIKE CONCAT('%', :name, '%')")
+    List<Listing> findByName(@Param("name") String name, @Param("objectType")String objectType);
+
+    @Query("SELECT l FROM Listing l WHERE TYPE(l.objecto) = :objectType AND l.object.category = :category")
+    List<Listing> findByCategory(@Param("category") Category category, @Param("objectType")String objectType);
+
+    @Query("SELECT l FROM Listing l WHERE TYPE(l.object) = :objectType AND l.object.price BETWEEN :min AND :max")
+    List<Listing> findByPriceRange(@Param("min") Double minPrice, @Param("max") Double maxPrice, @Param("objectType") String objectType);
+
     void deleteByListingId(Long listingId);
-
-
 }
