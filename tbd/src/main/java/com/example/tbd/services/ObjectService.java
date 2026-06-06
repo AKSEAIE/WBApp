@@ -5,7 +5,6 @@ import java.util.List;
 import com.example.tbd.RequestDTOS.Object.ObjectCreationRequest;
 import com.example.tbd.RequestDTOS.Object.PostObjectCreationRequest;
 import com.example.tbd.RequestDTOS.Object.RequestObjectCreationRequest;
-import com.example.tbd.enums.Category;
 import com.example.tbd.models.Object;
 import com.example.tbd.models.PostObject;
 import com.example.tbd.models.RequestObject;
@@ -56,20 +55,7 @@ public class ObjectService {
        return this.objectDAO.findAll(Validation.objectTypeValidation(objectType));
     }
 
-    public List<Object> findObjectsByName(String name, String objectType){
-        return this.objectDAO.findByName(name, Validation.objectTypeValidation(objectType));
-    }
-
-    public List<Object> findObjectsByCategory(Category category, String objectType){
-        return this.objectDAO.findByCategory(category, Validation.objectTypeValidation(objectType));
-    }
-
-    public List<Object> findObjectsByPriceRange(Double min, Double max){
-        if(!Validation.priceValidation(min, max)){
-            throw new RuntimeException("Invalid price range");
-        }
-        return this.objectDAO.findByPriceRange(min, max);
-    }
+  
 
 
     public Object createPostObject(PostObjectCreationRequest saveObjectInfo, Long userId){
