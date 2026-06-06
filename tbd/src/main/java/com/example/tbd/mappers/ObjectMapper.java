@@ -1,7 +1,5 @@
 package com.example.tbd.mappers;
 
-import java.util.List;
-
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

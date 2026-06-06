@@ -60,32 +60,32 @@ public class Review {
         return reviewText;
     }
 
-    public void setReviewText(String review_text) {
-        this.reviewText = review_text;
+    public void setReviewText(String reviewText) {
+        this.reviewText = reviewText;
     }
 
     public LocalDateTime getDateCreated() {
         return dateCreated;
     }
 
-    public void setDate_created(LocalDateTime date_created) {
-        this.dateCreated = date_created;
+    public void setDateCreated(LocalDateTime dateCreated) {
+        this.dateCreated = dateCreated;
     }
 
     public User getReviewerUser() {
         return reviewerUser;
     }
 
-    public void setReviewerUser(User reviewer_user) {
-        this.reviewerUser = reviewer_user;
+    public void setReviewerUser(User reviewerUser) {
+        this.reviewerUser = reviewerUser;
     }
 
     public User getRevieweeUser() {
         return revieweeUser;
     }
 
-    public void setRevieweeUser(User reviewee_user) {
-        this.revieweeUser = reviewee_user;
+    public void setRevieweeUser(User revieweeUser) {
+        this.revieweeUser = revieweeUser;
     }
 
     public List<Interaction> getInteractions() {

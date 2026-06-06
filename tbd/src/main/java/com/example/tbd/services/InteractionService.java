@@ -55,11 +55,11 @@ public class InteractionService {
     public void confirm(Long interactionId, Long userId){
         Interaction requestedInteraction = this.interactionDAO.findByInteractionId(interactionId).orElseThrow(()-> new RuntimeException("Interaction doesn't exist"));
 
-        if(requestedInteraction.getCandidate().getInitiator().getUserId() == userId){
+        if(requestedInteraction.getCandidate().getInitiator().getUserId() == userId){//Checks if the initiator is the one who confirmed
             requestedInteraction.setInitiatorConfirmed(true);
         }
 
-        if(requestedInteraction.getCandidate().getOwner().getUserId() == userId){
+        if(requestedInteraction.getCandidate().getOwner().getUserId() == userId){//Checks if the owner is the one who confirmed
             requestedInteraction.setOwnerConfirmed(true);
         }
 
