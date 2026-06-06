@@ -1,18 +1,22 @@
 package com.example.tbd.services;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.tbd.RequestDTOS.Object.PostObjectCreationRequest;
+import com.example.tbd.RequestDTOS.Object.RequestObjectCreationRequest;
+import com.example.tbd.enums.Category;
 import com.example.tbd.enums.Status;
 import com.example.tbd.models.Candidate;
 import com.example.tbd.models.Listing;
 import com.example.tbd.repositories.CandidateDAO;
 import com.example.tbd.repositories.ListingDAO;
+import com.example.tbd.utilities.Validation;
 import com.example.tbd.models.Object;
 import com.example.tbd.models.PostListing;
-import com.example.tbd.models.PostObject;
 import com.example.tbd.models.RequestListing;
 
 import jakarta.transaction.Transactional;
@@ -39,6 +43,21 @@ public class ListingService {
 
     }
 
+      public List<Listing> findListingByName(String name, String objectType){
+        return this.listingDAO.findByName(name, Validation.objectTypeValidation(objectType));
+    }
+
+    public List<Listing> findListingByCategory(Category category, String objectType){
+        return this.listingDAO.findByCategory(category, Validation.objectTypeValidation(objectType));
+    }
+
+    public List<Listing> findListingByPriceRange(Double min, Double max, String objectType){
+        if(!Validation.priceValidation(min, max)){
+            throw new RuntimeException("Invalid price range");
+        }
+        return this.listingDAO.findByPriceRange(min, max, Validation.objectTypeValidation(objectType));
+    } 
+
     private void setter(Object assignedObject, Listing assignedListing){
         assignedListing.setStatus(Status.LIVE);
         assignedListing.setDateCreated(LocalDateTime.now());
@@ -46,18 +65,19 @@ public class ListingService {
         assignedListing.setObject(assignedObject);
     }
 
-    public Listing createListing(Listing newListing, Object objectMade, Long userId){
-        Object createdObject = this.objectService.createObject(objectMade, userId);
-        if(createdObject instanceof PostObject){
-            Listing createdListing = new PostListing();
-            setter(createdObject, createdListing);
-            return createdListing;
-        }
-        else{
+    public Listing createPostListing(Listing newListing, PostObjectCreationRequest objectMade, Long userId){
+        Object createdObject = this.objectService.createPostObject(objectMade, userId);
+        Listing createdListing = new PostListing();
+        setter(createdObject, createdListing);
+        return this.listingDAO.save(createdListing);
+    }
+
+    public Listing createRequestListing(Listing newListing, RequestObjectCreationRequest objectMade, Long userId){
+        Object createdObject = this.objectService.createRequestObject(objectMade, userId);
             Listing createdListing = new RequestListing();
             setter(createdObject, createdListing);
-            return createdListing;
-        }
+            return this.listingDAO.save(createdListing);
+        
     }
 
 
