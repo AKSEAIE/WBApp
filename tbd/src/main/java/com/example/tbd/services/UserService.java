@@ -4,8 +4,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.example.tbd.RequestDTOS.User.UserCreationRequest;
-import com.example.tbd.RequestDTOS.User.UserUpdateRequest;
 import com.example.tbd.models.User;
 import com.example.tbd.repositories.UserDAO;
 import com.example.tbd.utilities.Validation;
@@ -37,7 +35,7 @@ public class UserService {
     }
 
 
-    public User saveNewUser(UserCreationRequest newUser){
+    public User saveNewUser(User newUser){
         User toBeSaved = new User();
     
 
@@ -63,7 +61,7 @@ public class UserService {
     }
 
 
-    public void updateUserInfo(Long id, UserUpdateRequest updUser){
+    public void updateUserInfo(Long id, User updUser){
         User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
         requestedUser.setFirstName(updUser.getFirstName());
         requestedUser.setLastName(updUser.getLastName());
