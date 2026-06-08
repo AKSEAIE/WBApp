@@ -1,0 +1,64 @@
+package com.example.tbd.controllers;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import com.example.tbd.ResponseDTOS.Candidate.CandidateResponse;
+import com.example.tbd.enums.CandidateStatus;
+import com.example.tbd.enums.Status;
+import com.example.tbd.mappers.CandidateMapper;
+import com.example.tbd.models.Candidate;
+import com.example.tbd.services.CandidateService;
+
+@RestController
+@RequestMapping("/listing/{listingId}/candidate")
+public class CandidateRestController {
+    private CandidateService candidateService;
+    private CandidateMapper candidateMapper;
+
+    @Autowired
+    public CandidateRestController(CandidateService candidateService, CandidateMapper candidateMapper){
+        this.candidateService = candidateService;
+        this.candidateMapper = candidateMapper;
+    }
+
+    @GetMapping("")
+    public ResponseEntity<List<CandidateResponse>> getCandidatesByListing(@PathVariable Long listingId){
+        HttpHeaders header = new HttpHeaders();
+        header.add("Requested Listing: ", listingId.toString());
+        return new ResponseEntity<List<CandidateResponse>>(this.candidateMapper.ListEntityToResponse(this.candidateService.findCandidatesByListingId(listingId)), header, HttpStatus.ACCEPTED);
+    }
+
+    @GetMapping("/specificUser")
+    public ResponseEntity<List<CandidateResponse>> getCandidatesByName(@PathVariable Long listingId, @RequestParam String name){
+        HttpHeaders header = new HttpHeaders();
+        header.add("Requested Listing: ", listingId.toString());
+        return new ResponseEntity<List<CandidateResponse>>(this.candidateMapper.ListEntityToResponse(this.candidateService.findByName(listingId, name)), header, HttpStatus.ACCEPTED);
+    }
+
+    @PostMapping("/createCandidate")
+    public ResponseEntity<String> addCandidate(@PathVariable Long listingId, @RequestParam Long initiatorId){
+        HttpHeaders header = new HttpHeaders();
+        header.add("Requested Listing: ", listingId.toString());
+        Candidate newCandidate = this.candidateService.createCandidate(listingId, initiatorId);
+        return new ResponseEntity<String>("Successfully sent: " + newCandidate.getInitiator().getFirstName(), header, HttpStatus.ACCEPTED);
+    }
+
+    @PatchMapping("/{candidateId}/status")
+     public ResponseEntity<String> addCandidate(@PathVariable Long listingId, @RequestParam Long candidateId, @RequestParam CandidateStatus status){
+        HttpHeaders header = new HttpHeaders();
+        header.add("Requested Listing: ", listingId.toString());
+        this.candidateService.updateCandidateStatus(candidateId, status);
+        return new ResponseEntity<String>("Successfully updated status: " + status.name(), header, HttpStatus.ACCEPTED);
+    }
+}
