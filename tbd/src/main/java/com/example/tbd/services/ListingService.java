@@ -10,7 +10,6 @@ import com.example.tbd.RequestDTOS.Object.PostObjectCreationRequest;
 import com.example.tbd.RequestDTOS.Object.RequestObjectCreationRequest;
 import com.example.tbd.enums.Category;
 import com.example.tbd.enums.Status;
-import com.example.tbd.models.Candidate;
 import com.example.tbd.models.Listing;
 import com.example.tbd.repositories.CandidateDAO;
 import com.example.tbd.repositories.ListingDAO;
@@ -65,14 +64,14 @@ public class ListingService {
         assignedListing.setObject(assignedObject);
     }
 
-    public Listing createPostListing(Listing newListing, PostObjectCreationRequest objectMade, Long userId){
+    public Listing createPostListing(PostObjectCreationRequest objectMade, Long userId){
         Object createdObject = this.objectService.createPostObject(objectMade, userId);
         Listing createdListing = new PostListing();
         setter(createdObject, createdListing);
         return this.listingDAO.save(createdListing);
     }
 
-    public Listing createRequestListing(Listing newListing, RequestObjectCreationRequest objectMade, Long userId){
+    public Listing createRequestListing(RequestObjectCreationRequest objectMade, Long userId){
         Object createdObject = this.objectService.createRequestObject(objectMade, userId);
             Listing createdListing = new RequestListing();
             setter(createdObject, createdListing);
@@ -90,15 +89,6 @@ public class ListingService {
         this.listingDAO.save(requestedListing);
     }
 
-    public void addCandidate(Long listingId, Candidate candidate){
-        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing does not exist"));
-        if(this.candidateDAO.findCandidateByListingIdAndUserId(listingId, candidate.getInitiator().getUserId()).isPresent()){//Check whether a candidate already is within candidate list
-            throw new RuntimeException("Candidate already exists within this listing");
-        }
-        else{
-            requestedListing.addCandidate(candidate);
-        }
-    }
 
      public void deleteByListingId(Long listingId){
         Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
