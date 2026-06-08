@@ -4,9 +4,13 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import com.example.tbd.RequestDTOS.Review.CreateReviewRequest;
+import com.example.tbd.mappers.ReviewMapper;
 import com.example.tbd.models.Interaction;
 import com.example.tbd.models.Review;
 import com.example.tbd.models.User;
+import com.example.tbd.repositories.InteractionDAO;
 import com.example.tbd.repositories.ReviewDAO;
 import com.example.tbd.repositories.UserDAO;
 
@@ -15,14 +19,17 @@ import jakarta.transaction.Transactional;
 @Transactional
 @Service
 public class ReviewService {
-
+    private ReviewMapper reviewMapper;
+    private InteractionDAO interactionDAO;
     private UserDAO userDAO;
     private ReviewDAO reviewDAO;
 
     @Autowired
-    public ReviewService(ReviewDAO reviewDAO, UserDAO userDAO){
+    public ReviewService(ReviewDAO reviewDAO, UserDAO userDAO, InteractionDAO interactionDAO, ReviewMapper reviewMapper){
         this.reviewDAO = reviewDAO;
         this.userDAO = userDAO;
+        this.interactionDAO = interactionDAO;
+        this.reviewMapper = reviewMapper;
     }
 
     public Optional<Review> findByReviewId(Long reviewId){
@@ -47,7 +54,8 @@ public class ReviewService {
         
     }
 
-    public Review createReview(Interaction interaction, Long userId, int stars, String reviewText){
+    public Review createReview(Long interactionId, Long userId, CreateReviewRequest newReviewInfo){
+        Interaction interaction = this.interactionDAO.findByInteractionId(interactionId).orElseThrow(()-> new RuntimeException("This interaction does not exist"));
         if(!(interaction.isInitiatorConfirmed() && interaction.isOwnerConfirmed())){
             throw new RuntimeException("Interaction must be successful for review to be made");
         }
@@ -61,12 +69,9 @@ public class ReviewService {
             reviewee = interaction.getCandidate().getInitiator();//Otherwise, the reviewer must be the owner, and so the reviewee is the initiator
         }
         
-        Review newReview = new Review();
-        newReview.setReviewText(reviewText);
+        Review newReview = this.reviewMapper.ReviewRequestToEntity(newReviewInfo);
         newReview.setReviewerUser(reviewer);
         newReview.setRevieweeUser(reviewee);
-        newReview.setStars(stars);
-
        return this.reviewDAO.save(newReview);
     }
 }
