@@ -10,6 +10,7 @@ import com.example.tbd.models.Listing;
 import com.example.tbd.models.User;
 import com.example.tbd.repositories.CandidateDAO;
 import com.example.tbd.repositories.ListingDAO;
+import com.example.tbd.repositories.UserDAO;
 import com.example.tbd.utilities.Validation;
 
 import jakarta.transaction.Transactional;
@@ -17,13 +18,19 @@ import jakarta.transaction.Transactional;
 @Transactional
 @Service
 public class CandidateService {
-
+    private UserDAO userDAO;
     private ListingDAO listingDAO;
     private CandidateDAO candidateDAO;
 
     @Autowired
-    public CandidateService(CandidateDAO candidateDAO){
+    public CandidateService(CandidateDAO candidateDAO, ListingDAO listingDAO, UserDAO userDAO){
         this.candidateDAO = candidateDAO;
+        this.listingDAO = listingDAO;
+        this.userDAO = userDAO;
+    }
+
+    public List<Candidate> findCandidatesByListingId(Long listingId){
+        return this.candidateDAO.findByListing_ListingId(listingId);
     }
 
     public List<Candidate> findByStatus(CandidateStatus status){
@@ -37,9 +44,10 @@ public class CandidateService {
         return this.candidateDAO.findByName(name);
     }
 
-    public Candidate createCandidate(Long listingId, User initiator){
+    public Candidate createCandidate(Long listingId, Long initiatorId){
         Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()->new RuntimeException("Listing doesn't exist"));
-        if(this.candidateDAO.findCandidateByListingIdAndUserId(listingId, initiator.getUserId()).isPresent()){
+        User initiator = this.userDAO.findByUserId(initiatorId).orElseThrow(()-> new RuntimeException("User does not exist"));
+        if(this.candidateDAO.findCandidateByListingIdAndUserId(listingId, initiatorId).isPresent()){
             throw new RuntimeException("Already a candidate");
         }
 

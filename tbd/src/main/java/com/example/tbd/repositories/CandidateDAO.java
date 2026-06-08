@@ -16,6 +16,8 @@ public interface CandidateDAO extends JpaRepository<Candidate, Long>{
 
     List<Candidate> findByStatus(CandidateStatus status);
 
+    List<Candidate> findByListing_ListingId(Long listingId);
+
     @Query("SELECT c FROM Candidate c WHERE c.initiator.name LIKE CONCAT('%', :name ,'%'")
     List<Candidate> findByName(@Param("name") String name);
 
