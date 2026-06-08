@@ -76,7 +76,7 @@ public class ListingRestController {
         
     }
 
-    @PostMapping("/newPostListing")
+    @PostMapping("/newRequestListing")
     public ResponseEntity<String> createNewRequestListing(@RequestBody RequestObjectCreationRequest newObjectInfo, @RequestParam Long userId){
         HttpHeaders header = new HttpHeaders();
         header.add("New Listing", newObjectInfo.getName());
