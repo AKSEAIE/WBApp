@@ -21,27 +21,25 @@ public class CandidateService {
     private UserDAO userDAO;
     private ListingDAO listingDAO;
     private CandidateDAO candidateDAO;
+    private InteractionService interactionService;
 
     @Autowired
-    public CandidateService(CandidateDAO candidateDAO, ListingDAO listingDAO, UserDAO userDAO){
+    public CandidateService(CandidateDAO candidateDAO, ListingDAO listingDAO, UserDAO userDAO, InteractionService interactionService){
         this.candidateDAO = candidateDAO;
         this.listingDAO = listingDAO;
         this.userDAO = userDAO;
+        this.interactionService = interactionService;
     }
 
     public List<Candidate> findCandidatesByListingId(Long listingId){
         return this.candidateDAO.findByListing_ListingId(listingId);
     }
 
-    public List<Candidate> findByStatus(CandidateStatus status){
-        return this.candidateDAO.findByStatus(status);
-    }
-
-    public List<Candidate> findByName(String name){
+    public List<Candidate> findByName(Long listingId, String name){
         if(!Validation.nameValidation(name)){
             throw new RuntimeException("Incorrect name format");
         }
-        return this.candidateDAO.findByName(name);
+        return this.candidateDAO.findByName(listingId, name);
     }
 
     public Candidate createCandidate(Long listingId, Long initiatorId){
@@ -61,6 +59,9 @@ public class CandidateService {
 
     public void updateCandidateStatus(Long candidateId, CandidateStatus cStatus){
         Candidate requestedCandidate = this.candidateDAO.findByCandidateId(candidateId).orElseThrow(()-> new RuntimeException("Candidate not found"));
+        if(cStatus == CandidateStatus.ACCEPTED){
+            this.interactionService.createInteraction(candidateId);
+        }
 
         requestedCandidate.setStatus(cStatus);
 
