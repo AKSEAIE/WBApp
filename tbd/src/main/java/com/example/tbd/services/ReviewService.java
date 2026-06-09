@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.tbd.RequestDTOS.Review.CreateReviewRequest;
+import com.example.tbd.ResponseDTOS.Review.ReviewResponse;
 import com.example.tbd.mappers.ReviewMapper;
 import com.example.tbd.models.Interaction;
 import com.example.tbd.models.Review;
@@ -35,6 +36,10 @@ public class ReviewService {
     public Optional<Review> findByReviewId(Long reviewId){
         Optional<Review> requestedReview = Optional.of(this.reviewDAO.findByReviewId(reviewId).orElseThrow(()-> new RuntimeException("Review does not exist")));
         return requestedReview;
+    }
+
+    public List<ReviewResponse> findReviewsByUser(Long userId){
+        return this.reviewMapper.ListEntityToListReviewResponse(this.reviewDAO.findByRevieweeUser_UserId(userId));
     }
 
     public List<Review> findByStars(int min, int max){
