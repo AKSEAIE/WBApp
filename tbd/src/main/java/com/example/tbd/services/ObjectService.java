@@ -105,8 +105,12 @@ public class ObjectService {
     }
 
     public void deleteObjectById(Long objectId){
-        Object requestedObject = this.objectDAO.findByObjectId(objectId).orElseThrow(()->new RuntimeException("Object does not exist"));
+        if(this.objectDAO.existsByObjectId(objectId)){
         this.objectDAO.deleteByObjectId(objectId);
     }
+    else{
+        throw new RuntimeException("Object doesn't exist");
+    }
 
+}
 }

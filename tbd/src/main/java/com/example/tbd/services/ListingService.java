@@ -11,7 +11,6 @@ import com.example.tbd.RequestDTOS.Object.RequestObjectCreationRequest;
 import com.example.tbd.enums.Category;
 import com.example.tbd.enums.Status;
 import com.example.tbd.models.Listing;
-import com.example.tbd.repositories.CandidateDAO;
 import com.example.tbd.repositories.ListingDAO;
 import com.example.tbd.utilities.Validation;
 import com.example.tbd.models.Object;
@@ -24,15 +23,12 @@ import jakarta.transaction.Transactional;
 @Transactional
 @Service
 public class ListingService {
-
-    private CandidateDAO candidateDAO;
     private ObjectService objectService;
     private ListingDAO listingDAO;
 
     @Autowired
-    public ListingService(ListingDAO listingDAO, ObjectService objectService, CandidateDAO candidateDAO){
+    public ListingService(ListingDAO listingDAO, ObjectService objectService){
         this.listingDAO = listingDAO;
-        this.candidateDAO = candidateDAO;
         this.objectService = objectService;
     }
 
@@ -91,7 +87,11 @@ public class ListingService {
 
 
      public void deleteByListingId(Long listingId){
-        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
+        if(this.listingDAO.existsByListingId(listingId)){
         this.listingDAO.deleteByListingId(listingId);
+        }
+        else{
+            throw new RuntimeException("Listing doesn't exist");
+        }
     }
 }
