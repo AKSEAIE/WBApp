@@ -13,6 +13,8 @@ public interface ReviewDAO extends JpaRepository<Review, Long> {
     Optional<Review> findByReviewId(Long reviewId);
 
     List<Review> findByStarsBetween(int start, int end);
+
+    List<Review> findByRevieweeUser_UserId(Long userId);
     
 
 }

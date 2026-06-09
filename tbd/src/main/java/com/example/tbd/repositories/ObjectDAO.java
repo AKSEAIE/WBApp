@@ -20,4 +20,6 @@ public interface ObjectDAO extends JpaRepository<Object, Long>{
     Optional<Object> findByObjectAndUser(@Param("name") String name, Long userId);
 
     void deleteByObjectId(Long objectId);
+
+    boolean existsByObjectId(Long objectId);
 }

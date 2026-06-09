@@ -27,4 +27,6 @@ public interface ListingDAO extends JpaRepository<Listing, Long>{
     List<Listing> findByPriceRange(@Param("min") Double minPrice, @Param("max") Double maxPrice, @Param("objectType") String objectType);
 
     void deleteByListingId(Long listingId);
+
+    boolean existsByListingId(Long listingId);
 }
