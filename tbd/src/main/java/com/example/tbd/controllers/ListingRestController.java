@@ -28,27 +28,25 @@ import com.example.tbd.services.ListingService;
 @RequestMapping("/listing")
 public class ListingRestController {
 
-    private ListingMapper listingMapper;
     private ListingService listingService;
 
     @Autowired
-    public ListingRestController(ListingService listingService, ListingMapper listingMapper){
+    public ListingRestController(ListingService listingService){
         this.listingService = listingService;
-        this.listingMapper = listingMapper;
     }
 
     @GetMapping("/name")
     public ResponseEntity<List<SimpleListingResponse>> getListingByName(@RequestParam String listingName, @RequestParam String objectType){
         HttpHeaders header = new HttpHeaders();
         header.add("Listing Item: ", listingName);
-        return new ResponseEntity<List<SimpleListingResponse>>(this.listingMapper.ListEntityToListDTO(this.listingService.findListingByName(listingName, objectType)), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<List<SimpleListingResponse>>(this.listingService.findListingByName(listingName, objectType), header, HttpStatus.ACCEPTED);
     }
 
     @GetMapping("/category")
     public ResponseEntity<List<SimpleListingResponse>> getListingByCategory(@RequestParam Category category, @RequestParam String objectType){
         HttpHeaders header = new HttpHeaders();
         header.add("Listing Item: ", category.name());
-        return new ResponseEntity<List<SimpleListingResponse>>(this.listingMapper.ListEntityToListDTO(this.listingService.findListingByCategory(category, objectType)), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<List<SimpleListingResponse>>(this.listingService.findListingByCategory(category, objectType), header, HttpStatus.ACCEPTED);
     }
 
     @GetMapping("/price")
@@ -56,14 +54,14 @@ public class ListingRestController {
         HttpHeaders header = new HttpHeaders();
         header.add("Minimum Price: ", minPrice.toString());
         header.add("Maximum Price: ", maxPrice.toString());
-        return new ResponseEntity<List<SimpleListingResponse>>(this.listingMapper.ListEntityToListDTO(this.listingService.findListingByPriceRange(minPrice, maxPrice,objectType)), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<List<SimpleListingResponse>>(this.listingService.findListingByPriceRange(minPrice, maxPrice,objectType), header, HttpStatus.ACCEPTED);
     }
 
     @GetMapping("/detailedListing/{listingId}")
     public ResponseEntity<DetailedListingResponse> getSelectedListing(@PathVariable Long listingId){
         HttpHeaders header = new HttpHeaders();
         header.add("Detailed Info: ", listingId.toString());
-        return new ResponseEntity<DetailedListingResponse>(this.listingMapper.ListEntityToDetailedListDTO(this.listingService.findListingById(listingId)), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<DetailedListingResponse>(this.listingService.findListingById(listingId), header, HttpStatus.ACCEPTED);
 
     }
 

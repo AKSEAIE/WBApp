@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.tbd.ResponseDTOS.Candidate.CandidateResponse;
 import com.example.tbd.enums.CandidateStatus;
-import com.example.tbd.mappers.CandidateMapper;
 import com.example.tbd.models.Candidate;
 import com.example.tbd.services.CandidateService;
 
@@ -23,26 +22,24 @@ import com.example.tbd.services.CandidateService;
 @RequestMapping("/listing/{listingId}/candidate")
 public class CandidateRestController {
     private CandidateService candidateService;
-    private CandidateMapper candidateMapper;
 
     @Autowired
-    public CandidateRestController(CandidateService candidateService, CandidateMapper candidateMapper){
+    public CandidateRestController(CandidateService candidateService){
         this.candidateService = candidateService;
-        this.candidateMapper = candidateMapper;
     }
 
     @GetMapping("")
     public ResponseEntity<List<CandidateResponse>> getCandidatesByListing(@PathVariable Long listingId){
         HttpHeaders header = new HttpHeaders();
         header.add("Requested Listing: ", listingId.toString());
-        return new ResponseEntity<List<CandidateResponse>>(this.candidateMapper.ListEntityToResponse(this.candidateService.findCandidatesByListingId(listingId)), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<List<CandidateResponse>>(this.candidateService.findCandidatesByListingId(listingId), header, HttpStatus.ACCEPTED);
     }
 
     @GetMapping("/specificUser")
     public ResponseEntity<List<CandidateResponse>> getCandidatesByName(@PathVariable Long listingId, @RequestParam String name){
         HttpHeaders header = new HttpHeaders();
         header.add("Requested Listing: ", listingId.toString());
-        return new ResponseEntity<List<CandidateResponse>>(this.candidateMapper.ListEntityToResponse(this.candidateService.findByName(listingId, name)), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<List<CandidateResponse>>(this.candidateService.findByName(listingId, name), header, HttpStatus.ACCEPTED);
     }
 
     @PostMapping("/createCandidate")

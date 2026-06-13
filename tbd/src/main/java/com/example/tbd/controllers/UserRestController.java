@@ -24,26 +24,24 @@ import com.example.tbd.services.UserService;
 @RequestMapping("/user")
 public class UserRestController {
     private UserService userService;
-    private UserMapper userMapper;
 
     @Autowired
     public UserRestController(UserService userService, UserMapper userMapper){
         this.userService = userService;
-        this.userMapper = userMapper;
     }
 
     @GetMapping("/search/name/{name}")
     public ResponseEntity<List<UserNameResponse>> getUserByName(@PathVariable String name){
         HttpHeaders header = new HttpHeaders();
         header.add("User Name", name);
-        return new ResponseEntity<List<UserNameResponse>>(this.userMapper.UserEntitiesToUserNameResponse(this.userService.findUserByName(name)), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<List<UserNameResponse>>(this.userService.findUserByName(name), header, HttpStatus.ACCEPTED);
     }
 
     @PostMapping("/add")
     public ResponseEntity<String> createNewUser(@RequestBody UserCreationRequest newUserInfo){
         HttpHeaders header = new HttpHeaders();
         header.add("New User", newUserInfo.getFirstName() + " " + newUserInfo.getLastName());
-        User newUser = this.userService.saveNewUser(this.userMapper.UserCreationRequestToUserEntity(newUserInfo));
+        User newUser = this.userService.saveNewUser(newUserInfo);
         return new ResponseEntity<String>(newUser.getFirstName() + " " + newUser.getLastName(), header, HttpStatus.ACCEPTED);
     }
 
@@ -51,7 +49,7 @@ public class UserRestController {
     public ResponseEntity<String> updateExistingUser(@PathVariable Long userId, @RequestBody UserUpdateRequest newUserInfo){
         HttpHeaders header = new HttpHeaders();
         header.add("Updated User", newUserInfo.getFirstName() + " " + newUserInfo.getLastName());
-        this.userService.updateUserInfo(userId ,this.userMapper.UserUpdateRequestToUserEntity(newUserInfo));
+        this.userService.updateUserInfo(userId, newUserInfo);
         return new ResponseEntity<String>(newUserInfo.getFirstName() + " " + newUserInfo.getLastName(), header, HttpStatus.ACCEPTED);
     }
 
