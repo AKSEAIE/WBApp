@@ -47,7 +47,7 @@ public class UserRestController {
         return new ResponseEntity<String>(newUser.getFirstName() + " " + newUser.getLastName(), header, HttpStatus.ACCEPTED);
     }
 
-    @PatchMapping("/update/{userId}")
+    @PatchMapping("/change/update/{userId}")
     public ResponseEntity<String> updateExistingUser(@PathVariable Long userId, @RequestBody UserUpdateRequest newUserInfo){
         HttpHeaders header = new HttpHeaders();
         header.add("Updated User", newUserInfo.getFirstName() + " " + newUserInfo.getLastName());
@@ -55,7 +55,7 @@ public class UserRestController {
         return new ResponseEntity<String>(newUserInfo.getFirstName() + " " + newUserInfo.getLastName(), header, HttpStatus.ACCEPTED);
     }
 
-    @DeleteMapping("/delete/{userId}")
+    @DeleteMapping("/change/delete/{userId}")
     public ResponseEntity<String> deleteExistingUser(@PathVariable Long userId){
         HttpHeaders header = new HttpHeaders();
         header.add("User Deleted", "Deleted");

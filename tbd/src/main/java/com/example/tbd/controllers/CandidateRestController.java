@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.tbd.ResponseDTOS.Candidate.CandidateResponse;
 import com.example.tbd.enums.CandidateStatus;
-import com.example.tbd.enums.Status;
 import com.example.tbd.mappers.CandidateMapper;
 import com.example.tbd.models.Candidate;
 import com.example.tbd.services.CandidateService;
