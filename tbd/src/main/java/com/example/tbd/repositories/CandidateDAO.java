@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -13,17 +14,17 @@ public interface CandidateDAO extends JpaRepository<Candidate, Long>{
 
     Optional<Candidate> findByCandidateId(Long candidateId);
 
-    List<Candidate> findByListing_ListingId(Long listingId);
+    List<Candidate> findByCandidateListing_ListingId(Long listingId);
 
-    @Query("SELECT c FROM Candidate c WHERE c.listing.listingId = :listingId AND c.initiator.name LIKE CONCAT('%', :name ,'%')")
+    @Query("SELECT c FROM Candidate c WHERE c.candidateListing.listingId = :listingId AND CONCAT(c.initiator.firstName, ' ', c.initiator.lastName) LIKE CONCAT('%', :name ,'%')")
     List<Candidate> findByName(@Param("listingId") Long listingId, @Param("name") String name);
 
-
-    @Query("UPDATE Candidate c SET c.Status = DISMISSED WHERE c.candidateListing.listingId != :listingId")
-    int updateAllStatusToDismissedByListingId(@Param("id")Long listingId);
+    @Modifying
+    @Query("UPDATE Candidate c SET c.status = com.example.tbd.enums.CandidateStatus.DISMISSED WHERE c.candidateListing.listingId = :listingId AND c.status =com.example.tbd.enums.CandidateStatus.PENDING")
+    int updateAllStatusToDismissedByListingId(@Param("listingId")Long listingId);
 
     @Query("SELECT c FROM Candidate c WHERE c.candidateListing.listingId = :listingId AND c.candidateListing.listingsUser.userId = :initiator")
-    Optional<Candidate> findCandidateByListingIdAndUserId(@Param("listingId ")Long listingId , @Param("initiator")Long userId);
+    Optional<Candidate> findCandidateByListingIdAndUserId(@Param("listingId")Long listingId , @Param("initiator")Long userId);
 
 
 

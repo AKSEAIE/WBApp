@@ -20,7 +20,7 @@ public interface ListingDAO extends JpaRepository<Listing, Long>{
     @Query("SELECT l FROM Listing l WHERE TYPE(l.object) = :objectType AND LOWER(l.object.name) LIKE CONCAT('%', :name, '%')")
     List<Listing> findByName(@Param("name") String name, @Param("objectType")String objectType);
 
-    @Query("SELECT l FROM Listing l WHERE TYPE(l.objecto) = :objectType AND l.object.category = :category")
+    @Query("SELECT l FROM Listing l WHERE TYPE(l.object) = :objectType AND l.object.category = :category")
     List<Listing> findByCategory(@Param("category") Category category, @Param("objectType")String objectType);
 
     @Query("SELECT l FROM Listing l WHERE TYPE(l.object) = :objectType AND l.object.price BETWEEN :min AND :max")
