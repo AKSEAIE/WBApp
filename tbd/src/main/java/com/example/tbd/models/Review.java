@@ -39,8 +39,9 @@ public class Review {
     @JoinColumn(name="reviewee_id")
     private User revieweeUser;
 
-    @OneToMany(mappedBy="reviews", cascade=CascadeType.ALL, orphanRemoval = true)
-    private List<Interaction> interactions;
+    @ManyToOne
+    @JoinColumn(name="interaction_id")
+    private Interaction interaction;
 
     public Review(){};
 
@@ -88,13 +89,15 @@ public class Review {
         this.revieweeUser = revieweeUser;
     }
 
-    public List<Interaction> getInteractions() {
-        return interactions;
+    public Interaction getInteraction() {
+        return interaction;
     }
 
-    public void setInteractions(List<Interaction> interactions) {
-        this.interactions = interactions;
+    public void setInteraction(Interaction interaction) {
+        this.interaction = interaction;
     }
+
+   
 
     
 }

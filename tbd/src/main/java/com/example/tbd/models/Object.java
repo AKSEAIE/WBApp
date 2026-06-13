@@ -59,7 +59,7 @@ public abstract class Object {
     @JoinColumn(name="user_id")
     private User user;
 
-    @OneToMany(mappedBy = "images_object", cascade=CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "imagesObject", cascade=CascadeType.ALL, orphanRemoval = true)
     private List<ObjectImage> images;
     
     public Object(){}

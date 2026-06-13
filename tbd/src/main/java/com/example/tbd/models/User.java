@@ -1,5 +1,6 @@
 package com.example.tbd.models;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.example.tbd.enums.UserLocation;
@@ -36,10 +37,16 @@ public class User {
     @Column(nullable=false, length=50)
     private UserLocation location;
 
-    @OneToMany(mappedBy = "object_user", cascade=CascadeType.ALL, orphanRemoval = true)
+    @Column(length=1500)
+    private String refreshToken;
+
+    @Column
+    private LocalDateTime refreshTokenExpiry;
+
+    @OneToMany(mappedBy = "user", cascade=CascadeType.ALL, orphanRemoval = true)
     private List<Object> objects;
 
-    @OneToMany(mappedBy= "listings_user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy= "listingsUser", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Listing> listings;
 
     @OneToMany(mappedBy = "initiator", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -48,10 +55,10 @@ public class User {
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Candidate> ownerCandidates;
 
-    @OneToMany(mappedBy="reviewer_user")
+    @OneToMany(mappedBy="reviewerUser")
     private List<Review> reviewersList;
 
-    @OneToMany(mappedBy="reviewe_users")
+    @OneToMany(mappedBy="revieweeUser")
     private List<Review> revieweesList;
 
     public User(){}
@@ -91,6 +98,22 @@ public class User {
 
     public void setLocation(UserLocation location) {
         this.location = location;
+    }
+
+    public String getRefreshToken() {
+        return refreshToken;
+    }
+
+    public void setRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
+
+    public LocalDateTime getRefreshTokenExpiry() {
+        return refreshTokenExpiry;
+    }
+
+    public void setRefreshTokenExpiry(LocalDateTime refreshTokenExpiry) {
+        this.refreshTokenExpiry = refreshTokenExpiry;
     }
 
     

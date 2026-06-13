@@ -1,7 +1,9 @@
 package com.example.tbd.models;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -9,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
@@ -33,9 +36,8 @@ public class Interaction {
     @JoinColumn(name="candidate_id")
     private Candidate candidate;
 
-    @ManyToOne
-    @JoinColumn(name="review_id")
-    private Review reviews;
+    @OneToMany(mappedBy = "interaction", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Review> reviews;
 
 
     public Interaction(){};
@@ -76,11 +78,11 @@ public class Interaction {
         this.candidate = candidate;
     }
 
-    public Review getReviews() {
+    public List<Review> getReviews() {
         return reviews;
     }
 
-    public void setReviews(Review reviews) {
+    public void setReviews(List<Review> reviews) {
         this.reviews = reviews;
     }
 

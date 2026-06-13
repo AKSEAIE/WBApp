@@ -48,7 +48,7 @@ public abstract class Listing {
     @JoinColumn(name="object_id")
     private Object object;
 
-    @OneToMany(mappedBy = "candidate_listing", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "candidateListing", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Candidate> candidates;
 
     public Listing() {};
