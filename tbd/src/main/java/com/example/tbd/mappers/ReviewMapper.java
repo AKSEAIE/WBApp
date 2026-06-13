@@ -15,7 +15,7 @@ public interface ReviewMapper {
     @Mapping(target="dateCreated", ignore=true)
     @Mapping(target="reviewerUser", ignore=true)
     @Mapping(target="revieweeUser", ignore=true)
-    @Mapping(target="interactions", ignore=true)
+    @Mapping(target="interaction", ignore=true)
     Review ReviewRequestToEntity(CreateReviewRequest reviewCreated);
 
     ReviewResponse EntityToReviewResponse(Review review);
