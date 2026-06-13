@@ -43,6 +43,9 @@ public class User {
     @Column
     private LocalDateTime refreshTokenExpiry;
 
+    @Column
+    private String googleSubjectIdentifier;
+
     @OneToMany(mappedBy = "user", cascade=CascadeType.ALL, orphanRemoval = true)
     private List<Object> objects;
 
@@ -114,6 +117,14 @@ public class User {
 
     public void setRefreshTokenExpiry(LocalDateTime refreshTokenExpiry) {
         this.refreshTokenExpiry = refreshTokenExpiry;
+    }
+
+    public String getGoogleSubjectIdentifier() {
+        return googleSubjectIdentifier;
+    }
+
+    public void setGoogleSubjectIdentifier(String googleSubjectIdentifier) {
+        this.googleSubjectIdentifier = googleSubjectIdentifier;
     }
 
     
