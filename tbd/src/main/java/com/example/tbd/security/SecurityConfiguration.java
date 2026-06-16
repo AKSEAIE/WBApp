@@ -1,28 +1,45 @@
 package com.example.tbd.security;
 
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-import org.springframework.context.annotation.AnnotationConfigBeanDefinitionParser;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
+
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import com.example.tbd.services.AuthenticationService;
+import jakarta.servlet.http.HttpServletResponse;
+
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
 public class SecurityConfiguration {
+    
+    private JwtAuthFilter jwtAuthFilter;
+    private AuthSuccess authSuccess;
+
+    @Autowired
+    public SecurityConfiguration(JwtAuthFilter jwtAuthFilter, AuthSuccess authSuccess){
+        System.out.println("amazing it reached");
+        this.jwtAuthFilter = jwtAuthFilter;
+        this.authSuccess = authSuccess;
+    }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http)throws Exception{
-        try (AnnotationConfigApplicationContext config = new AnnotationConfigApplicationContext()) {
-            AuthSuccess successHandler = new AuthSuccess(config.getBean(AuthenticationService.class));
-            http.authorizeHttpRequests((auth)->auth.anyRequest().authenticated()).oauth2Login((oauth)->oauth.successHandler(successHandler));
-        }
+    public SecurityFilterChain filterChain(HttpSecurity http)throws Exception{        
+        System.out.println("amazing it reached2222");
+
+        http.authorizeHttpRequests((auth)->auth.
+        anyRequest().
+        authenticated()).
+        sessionManagement((session)-> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).
+        oauth2Login((oauth)->oauth.
+        successHandler(this.authSuccess)).exceptionHandling((except)->except.authenticationEntryPoint((request, response, exception)->response.sendError(HttpServletResponse.SC_UNAUTHORIZED))).
+        addFilterBefore(this.jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+    
         return http.build();
 }
 }
