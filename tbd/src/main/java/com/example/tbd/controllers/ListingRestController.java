@@ -20,7 +20,6 @@ import com.example.tbd.ResponseDTOS.Listing.DetailedListingResponse;
 import com.example.tbd.ResponseDTOS.Listing.SimpleListingResponse;
 import com.example.tbd.enums.Category;
 import com.example.tbd.enums.Status;
-import com.example.tbd.mappers.ListingMapper;
 import com.example.tbd.models.Listing;
 import com.example.tbd.services.ListingService;
 
