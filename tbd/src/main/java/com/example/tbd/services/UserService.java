@@ -4,6 +4,10 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.tbd.RequestDTOS.User.UserCreationRequest;
+import com.example.tbd.RequestDTOS.User.UserUpdateRequest;
+import com.example.tbd.ResponseDTOS.User.UserNameResponse;
+import com.example.tbd.mappers.UserMapper;
 import com.example.tbd.models.User;
 import com.example.tbd.repositories.UserDAO;
 import com.example.tbd.utilities.Validation;
@@ -11,12 +15,16 @@ import com.example.tbd.utilities.Validation;
 @Transactional
 @Service
 public class UserService {
-
+    
     private UserDAO userDAO;
+    private UserMapper userMapper;
+
 
     @Autowired
-    public UserService(UserDAO userDAO){
+    public UserService(UserDAO userDAO, UserMapper userMapper){
         this.userDAO = userDAO;
+        this.userMapper = userMapper;
+
     }
 
 
@@ -25,8 +33,8 @@ public class UserService {
         return this.userDAO.findAll();
     }
 
-    public List<User> findUserByName(String name){
-        return this.userDAO.findByName(name);
+    public List<UserNameResponse> findUserByName(String name){
+        return this.userMapper.UserEntitiesToUserNameResponse(this.userDAO.findByName(name));
     }
 
     public User findByUserId(Long id){
@@ -34,34 +42,37 @@ public class UserService {
         return requestedUser;
     }
 
+    public User saveNewUserOrGetExistingUser(UserCreationRequest newUserInfo){
+        System.out.println(newUserInfo.getGoogleSubjectIdentifier());
+        return this.userDAO.findByGoogleSubjectIdentifier(newUserInfo.getGoogleSubjectIdentifier()).orElseGet(()->saveNewUser(newUserInfo));
+    }
 
-    public User saveNewUser(User newUser){
+    public User saveNewUser(UserCreationRequest newUserInfo){
         User toBeSaved = new User();
-    
 
-        if(this.userDAO.existsByEmail(newUser.getEmail())){
+        if(this.userDAO.existsByEmail(newUserInfo.getEmail())){
             throw new RuntimeException("Email Already in Use");
         }
 
-        if(!Validation.nameValidation(newUser.getFirstName())){//Will check that name is only letters no spaces, or numbers or anything else
+        if(!Validation.nameValidation(newUserInfo.getFirstName())){//Will check that name is only letters no spaces, or numbers or anything else
             throw new RuntimeException("First Name is invalid format: Only letters");
         }
 
-        if(!Validation.nameValidation((newUser.getLastName()))){//Will check 
+        if(!Validation.nameValidation((newUserInfo.getLastName()))){//Will check 
             throw new RuntimeException("Last Name is invalid format: Only letters");
         }
 
-        toBeSaved.setFirstName(newUser.getFirstName());
-        toBeSaved.setLastName(newUser.getLastName());
-        toBeSaved.setEmail(newUser.getEmail());
-        toBeSaved.setLocation(newUser.getLocation());
+        toBeSaved.setFirstName(newUserInfo.getFirstName());
+        toBeSaved.setLastName(newUserInfo.getLastName());
+        toBeSaved.setEmail(newUserInfo.getEmail());
+        toBeSaved.setGoogleSubjectIdentifier(newUserInfo.getGoogleSubjectIdentifier());
 
         return this.userDAO.save(toBeSaved);
 
     }
 
 
-    public void updateUserInfo(Long id, User updUser){
+    public void updateUserInfo(Long id, UserUpdateRequest updUser){
         User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
         requestedUser.setFirstName(updUser.getFirstName());
         requestedUser.setLastName(updUser.getLastName());
