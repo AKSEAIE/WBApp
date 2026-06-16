@@ -4,7 +4,10 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import com.example.tbd.ResponseDTOS.Candidate.CandidateResponse;
 import com.example.tbd.enums.CandidateStatus;
+import com.example.tbd.mappers.CandidateMapper;
 import com.example.tbd.models.Candidate;
 import com.example.tbd.models.Listing;
 import com.example.tbd.models.User;
@@ -22,24 +25,27 @@ public class CandidateService {
     private ListingDAO listingDAO;
     private CandidateDAO candidateDAO;
     private InteractionService interactionService;
+    private CandidateMapper candidateMapper;
+
 
     @Autowired
-    public CandidateService(CandidateDAO candidateDAO, ListingDAO listingDAO, UserDAO userDAO, InteractionService interactionService){
+    public CandidateService(CandidateDAO candidateDAO, ListingDAO listingDAO, UserDAO userDAO, InteractionService interactionService, CandidateMapper candidateMapper){
         this.candidateDAO = candidateDAO;
         this.listingDAO = listingDAO;
         this.userDAO = userDAO;
         this.interactionService = interactionService;
+        this.candidateMapper = candidateMapper;
     }
 
-    public List<Candidate> findCandidatesByListingId(Long listingId){
-        return this.candidateDAO.findByListing_ListingId(listingId);
+    public List<CandidateResponse> findCandidatesByListingId(Long listingId){
+        return this.candidateMapper.ListEntityToResponse(this.candidateDAO.findByCandidateListing_ListingId(listingId));
     }
 
-    public List<Candidate> findByName(Long listingId, String name){
+    public List<CandidateResponse> findByName(Long listingId, String name){
         if(!Validation.nameValidation(name)){
             throw new RuntimeException("Incorrect name format");
         }
-        return this.candidateDAO.findByName(listingId, name);
+        return this.candidateMapper.ListEntityToResponse(this.candidateDAO.findByName(listingId, name));
     }
 
     public Candidate createCandidate(Long listingId, Long initiatorId){
