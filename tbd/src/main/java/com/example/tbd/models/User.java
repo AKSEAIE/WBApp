@@ -34,8 +34,8 @@ public class User {
     private String email;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable=false, length=50)
-    private UserLocation location;
+    @Column(nullable=true, length=50)
+    private UserLocation location=UserLocation.DUBAI;
 
     @Column(length=1500)
     private String refreshToken;
