@@ -12,21 +12,23 @@ import com.example.tbd.models.Interaction;
 import com.example.tbd.models.Listing;
 import com.example.tbd.repositories.CandidateDAO;
 import com.example.tbd.repositories.InteractionDAO;
+import com.example.tbd.repositories.ListingDAO;
+
 import jakarta.transaction.Transactional;
 
 @Transactional
 @Service
 public class InteractionService {
 
-    private ListingService listingService;
+    private ListingDAO listingDAO;
     private InteractionDAO interactionDAO;
     private CandidateDAO candidateDAO;
 
     @Autowired
-    public InteractionService(InteractionDAO interactionDAO, CandidateDAO candidateDAO, ListingService listingService){
+    public InteractionService(InteractionDAO interactionDAO, CandidateDAO candidateDAO, ListingDAO listingDAO){
         this.interactionDAO = interactionDAO;
         this.candidateDAO = candidateDAO;
-        this.listingService= listingService;
+        this.listingDAO= listingDAO;
     }
 
 
@@ -64,7 +66,7 @@ public class InteractionService {
         }
 
         if(requestedInteraction.isInitiatorConfirmed() && requestedInteraction.isOwnerConfirmed()){
-            Listing associatedListing = this.listingService.findListingById(requestedInteraction.getCandidate().getCandidateListing().getListingId());
+            Listing associatedListing = this.listingDAO.findByListingId(requestedInteraction.getCandidate().getCandidateListing().getListingId()).orElseThrow(()->new RuntimeException("Listing doesn't exist"));
             this.candidateDAO.updateAllStatusToDismissedByListingId(associatedListing.getListingId());//Sets all other candidates to dismissed
 
             if(associatedListing.getObject().getQuantity() > 1){
