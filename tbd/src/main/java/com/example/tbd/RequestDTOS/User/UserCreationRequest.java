@@ -1,19 +1,20 @@
 package com.example.tbd.RequestDTOS.User;
 
-import com.example.tbd.enums.UserLocation;
 
 public class UserCreationRequest {
     private String firstName;
     private String lastName;
     private String email;
-    private UserLocation location;
+    private String googleSubjectIdentifier;
+    
 
 
-    public UserCreationRequest(String firstName, String lastName, String email, UserLocation location){
+    public UserCreationRequest(String firstName, String lastName, String email, String googleSubjectIdentifier){
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
-        this.location = location;
+        this.googleSubjectIdentifier =googleSubjectIdentifier;
+
     }
 
     public String getFirstName() {
@@ -34,11 +35,13 @@ public class UserCreationRequest {
     public void setEmail(String email) {
         this.email = email;
     }
-    public UserLocation getLocation() {
-        return location;
+
+    public String getGoogleSubjectIdentifier() {
+        return googleSubjectIdentifier;
     }
-    public void setLocation(UserLocation location) {
-        this.location = location;
+
+    public void setGoogleSubjectIdentifier(String googleSubjectIdentifier) {
+        this.googleSubjectIdentifier = googleSubjectIdentifier;
     }
 
     
