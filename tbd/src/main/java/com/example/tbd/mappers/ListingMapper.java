@@ -4,14 +4,12 @@ import java.util.List;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.springframework.stereotype.Component;
 
 import com.example.tbd.ResponseDTOS.Listing.DetailedListingResponse;
 import com.example.tbd.ResponseDTOS.Listing.SimpleListingResponse;
 import com.example.tbd.models.Listing;
 
-@Mapper
-@Component
+@Mapper(componentModel = "spring")
 public interface ListingMapper {
 
     @Mapping(target="objectInfo.name", source="object.name")

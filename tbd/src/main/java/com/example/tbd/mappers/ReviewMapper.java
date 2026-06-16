@@ -9,7 +9,8 @@ import com.example.tbd.RequestDTOS.Review.CreateReviewRequest;
 import com.example.tbd.ResponseDTOS.Review.ReviewResponse;
 import com.example.tbd.models.Review;
 
-@Mapper
+@Mapper(componentModel = "spring")
+
 public interface ReviewMapper {
 
     @Mapping(target="dateCreated", ignore=true)

@@ -12,7 +12,7 @@ import com.example.tbd.models.PostObject;
 import com.example.tbd.models.RequestObject;
 import com.example.tbd.models.Object;
 
-@Mapper
+@Mapper(componentModel = "spring")
 public interface ObjectMapper {
 
     @Mapping(target="user", ignore = true)
