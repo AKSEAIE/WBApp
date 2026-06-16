@@ -22,6 +22,8 @@ public interface UserDAO extends JpaRepository<User, Long> {
     void deleteByUserId(Long userId);
 
     boolean existsByEmail(String email);
+
+    Optional<User> findByGoogleSubjectIdentifier(String sub);
     
 
 
