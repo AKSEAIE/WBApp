@@ -8,8 +8,11 @@ import org.springframework.stereotype.Service;
 
 import com.example.tbd.RequestDTOS.Object.PostObjectCreationRequest;
 import com.example.tbd.RequestDTOS.Object.RequestObjectCreationRequest;
+import com.example.tbd.ResponseDTOS.Listing.DetailedListingResponse;
+import com.example.tbd.ResponseDTOS.Listing.SimpleListingResponse;
 import com.example.tbd.enums.Category;
 import com.example.tbd.enums.Status;
+import com.example.tbd.mappers.ListingMapper;
 import com.example.tbd.models.Listing;
 import com.example.tbd.repositories.ListingDAO;
 import com.example.tbd.utilities.Validation;
@@ -25,32 +28,35 @@ import jakarta.transaction.Transactional;
 public class ListingService {
     private ObjectService objectService;
     private ListingDAO listingDAO;
+    private ListingMapper listingMapper;
+
 
     @Autowired
-    public ListingService(ListingDAO listingDAO, ObjectService objectService){
+    public ListingService(ListingDAO listingDAO, ObjectService objectService, ListingMapper listingMapper){
         this.listingDAO = listingDAO;
         this.objectService = objectService;
+        this.listingMapper = listingMapper;
     }
 
-    public Listing findListingById(Long listingId){
+    public DetailedListingResponse findListingById(Long listingId){
         Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
-        return requestedListing;
+        return this.listingMapper.ListEntityToDetailedListDTO(requestedListing);
 
     }
 
-      public List<Listing> findListingByName(String name, String objectType){
-        return this.listingDAO.findByName(name, Validation.objectTypeValidation(objectType));
+      public List<SimpleListingResponse> findListingByName(String name, String objectType){
+        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByName(name, Validation.objectTypeValidation(objectType)));
     }
 
-    public List<Listing> findListingByCategory(Category category, String objectType){
-        return this.listingDAO.findByCategory(category, Validation.objectTypeValidation(objectType));
+    public List<SimpleListingResponse> findListingByCategory(Category category, String objectType){
+        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByCategory(category, Validation.objectTypeValidation(objectType)));
     }
 
-    public List<Listing> findListingByPriceRange(Double min, Double max, String objectType){
+    public List<SimpleListingResponse> findListingByPriceRange(Double min, Double max, String objectType){
         if(!Validation.priceValidation(min, max)){
             throw new RuntimeException("Invalid price range");
         }
-        return this.listingDAO.findByPriceRange(min, max, Validation.objectTypeValidation(objectType));
+        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByPriceRange(min, max, Validation.objectTypeValidation(objectType)));
     } 
 
     private void setter(Object assignedObject, Listing assignedListing){
