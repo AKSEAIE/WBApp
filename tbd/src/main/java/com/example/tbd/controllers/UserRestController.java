@@ -1,6 +1,5 @@
 package com.example.tbd.controllers;
 import java.util.List;
-import com.example.tbd.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -9,12 +8,9 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.example.tbd.RequestDTOS.User.UserCreationRequest;
 import com.example.tbd.RequestDTOS.User.UserUpdateRequest;
 import com.example.tbd.ResponseDTOS.User.UserNameResponse;
 import com.example.tbd.mappers.UserMapper;
@@ -32,17 +28,10 @@ public class UserRestController {
 
     @GetMapping("/search/name/{name}")
     public ResponseEntity<List<UserNameResponse>> getUserByName(@PathVariable String name){
+        System.out.println("controller reached");
         HttpHeaders header = new HttpHeaders();
         header.add("User Name", name);
         return new ResponseEntity<List<UserNameResponse>>(this.userService.findUserByName(name), header, HttpStatus.ACCEPTED);
-    }
-
-    @PostMapping("/add")
-    public ResponseEntity<String> createNewUser(@RequestBody UserCreationRequest newUserInfo){
-        HttpHeaders header = new HttpHeaders();
-        header.add("New User", newUserInfo.getFirstName() + " " + newUserInfo.getLastName());
-        User newUser = this.userService.saveNewUser(newUserInfo);
-        return new ResponseEntity<String>(newUser.getFirstName() + " " + newUser.getLastName(), header, HttpStatus.ACCEPTED);
     }
 
     @PatchMapping("/change/update/{userId}")
