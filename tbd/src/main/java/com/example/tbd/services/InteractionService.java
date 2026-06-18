@@ -10,9 +10,7 @@ import com.example.tbd.enums.Status;
 import com.example.tbd.models.Candidate;
 import com.example.tbd.models.Interaction;
 import com.example.tbd.models.Listing;
-import com.example.tbd.repositories.CandidateDAO;
 import com.example.tbd.repositories.InteractionDAO;
-import com.example.tbd.repositories.ListingDAO;
 
 import jakarta.transaction.Transactional;
 
@@ -20,24 +18,25 @@ import jakarta.transaction.Transactional;
 @Service
 public class InteractionService {
 
-    private ListingDAO listingDAO;
+    private ListingService listingService;
     private InteractionDAO interactionDAO;
-    private CandidateDAO candidateDAO;
+    private CandidateService candidateService;
 
     @Autowired
-    public InteractionService(InteractionDAO interactionDAO, CandidateDAO candidateDAO, ListingDAO listingDAO){
+    public InteractionService(InteractionDAO interactionDAO, CandidateService candidateService, ListingService listingService){
         this.interactionDAO = interactionDAO;
-        this.candidateDAO = candidateDAO;
-        this.listingDAO= listingDAO;
+        this.candidateService = candidateService;
+        this.listingService= listingService;
     }
 
 
-    public Optional<Interaction> findInteractionById(Long interactionId){
-        return this.interactionDAO.findByInteractionId(interactionId);
+    public Interaction findInteractionById(Long interactionId){
+        Interaction requestedInteraction = this.interactionDAO.findByInteractionId(interactionId).orElseThrow(()->new RuntimeException("Interaction not found"));
+        return requestedInteraction;
     }
 
     public Interaction createInteraction(Long candidateId){
-        Candidate requestedCandidate = this.candidateDAO.findByCandidateId(candidateId).orElseThrow(()-> new RuntimeException("Candidate is not found"));
+        Candidate requestedCandidate = this.candidateService.findByCandidateId(candidateId);
         
         if(requestedCandidate.getStatus() != CandidateStatus.ACCEPTED){
             throw new RuntimeException("Candidate is not accepted by lister");
@@ -66,8 +65,8 @@ public class InteractionService {
         }
 
         if(requestedInteraction.isInitiatorConfirmed() && requestedInteraction.isOwnerConfirmed()){
-            Listing associatedListing = this.listingDAO.findByListingId(requestedInteraction.getCandidate().getCandidateListing().getListingId()).orElseThrow(()->new RuntimeException("Listing doesn't exist"));
-            this.candidateDAO.updateAllStatusToDismissedByListingId(associatedListing.getListingId());//Sets all other candidates to dismissed
+            Listing associatedListing = this.listingService.findByListingId(requestedInteraction.getCandidate().getCandidateListing().getListingId());
+            this.candidateService.updateAllStatusToDismissedByListingId(associatedListing.getListingId());//Sets all other candidates to dismissed
 
             if(associatedListing.getObject().getQuantity() > 1){
                 associatedListing.getObject().setQuantity(associatedListing.getObject().getQuantity() - 1); //Reduce quantity by one

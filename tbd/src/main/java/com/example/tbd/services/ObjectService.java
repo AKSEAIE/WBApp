@@ -13,8 +13,6 @@ import com.example.tbd.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.example.tbd.repositories.ObjectDAO;
-import com.example.tbd.repositories.PostObjectDAO;
-import com.example.tbd.repositories.UserDAO;
 import com.example.tbd.utilities.Validation;
 
 import jakarta.transaction.Transactional;
@@ -23,15 +21,15 @@ import jakarta.transaction.Transactional;
 @Service
 public class ObjectService {
 
-    private UserDAO userDAO;
+    private UserService userService;
     private ObjectDAO objectDAO;
-    private PostObjectDAO pObjectDAO;
+    private PostObjectService pObjectService;
 
     @Autowired
-    public ObjectService(ObjectDAO objectDAO, UserDAO userDAO, PostObjectDAO pObjectDAO){
+    public ObjectService(ObjectDAO objectDAO, UserService userService, PostObjectService pObjectService){
         this.objectDAO = objectDAO;
-        this.userDAO = userDAO;
-        this.pObjectDAO = pObjectDAO;
+        this.userService = userService;
+        this.pObjectService = pObjectService;
     }
 
     public Object findById(Long objectId){
@@ -58,8 +56,8 @@ public class ObjectService {
   
 
 
-    public Object createPostObject(PostObjectCreationRequest saveObjectInfo, Long userId){
-        User requestedUser = this.userDAO.findByUserId(userId).orElseThrow(()-> new RuntimeException("User does not exist"));
+    public PostObject createPostObject(PostObjectCreationRequest saveObjectInfo, Long userId){
+        User requestedUser = this.userService.findByUserId(userId);
         Object requestedObject = this.objectDAO.findByObjectAndUser(saveObjectInfo.getName(), requestedUser.getUserId()).orElse(null);
         if(!(requestedObject == null)){
             requestedObject.setQuantity(requestedObject.getQuantity()+1);//Increase quantity by one
@@ -69,12 +67,12 @@ public class ObjectService {
         PostObject reqObject = new PostObject();
         setter(reqObject, saveObjectInfo);
         reqObject.setUser(requestedUser);
-        return this.pObjectDAO.save(reqObject);
+        return this.pObjectService.saveObject(reqObject);
 
         }
 
     public Object createRequestObject(RequestObjectCreationRequest saveObjectInfo, Long userId){
-        User requestedUser = this.userDAO.findByUserId(userId).orElseThrow(()-> new RuntimeException("User does not exist"));
+        User requestedUser = this.userService.findByUserId(userId);
         Object requestedObject = this.objectDAO.findByObjectAndUser(saveObjectInfo.getName(), requestedUser.getUserId()).orElse(null);
         if(!(requestedObject == null)){
             requestedObject.setQuantity(requestedObject.getQuantity()+1);//Increase quantity by one
@@ -97,7 +95,7 @@ public class ObjectService {
             if (nObject.getCondition() != null) updObject.setCondition(nObject.getCondition());
             updObject.setMessagingAllowed(nObject.isMessagingAllowed());
 
-            return this.pObjectDAO.save(updObject);
+            return this.pObjectService.saveObject(updObject);
         }
         return this.objectDAO.save(updateObject);
     

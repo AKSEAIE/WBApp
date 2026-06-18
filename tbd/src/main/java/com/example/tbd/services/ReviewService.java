@@ -11,25 +11,22 @@ import com.example.tbd.mappers.ReviewMapper;
 import com.example.tbd.models.Interaction;
 import com.example.tbd.models.Review;
 import com.example.tbd.models.User;
-import com.example.tbd.repositories.InteractionDAO;
 import com.example.tbd.repositories.ReviewDAO;
-import com.example.tbd.repositories.UserDAO;
-
 import jakarta.transaction.Transactional;
 
 @Transactional
 @Service
 public class ReviewService {
     private ReviewMapper reviewMapper;
-    private InteractionDAO interactionDAO;
-    private UserDAO userDAO;
+    private InteractionService interactionService;
+    private UserService userService;
     private ReviewDAO reviewDAO;
 
     @Autowired
-    public ReviewService(ReviewDAO reviewDAO, UserDAO userDAO, InteractionDAO interactionDAO, ReviewMapper reviewMapper){
+    public ReviewService(ReviewDAO reviewDAO, UserService userService, InteractionService interactionService, ReviewMapper reviewMapper){
         this.reviewDAO = reviewDAO;
-        this.userDAO = userDAO;
-        this.interactionDAO = interactionDAO;
+        this.userService = userService;
+        this.interactionService = interactionService;
         this.reviewMapper = reviewMapper;
     }
 
@@ -60,11 +57,11 @@ public class ReviewService {
     }
 
     public Review createReview(Long interactionId, Long userId, CreateReviewRequest newReviewInfo){
-        Interaction interaction = this.interactionDAO.findByInteractionId(interactionId).orElseThrow(()-> new RuntimeException("This interaction does not exist"));
+        Interaction interaction = this.interactionService.findInteractionById(interactionId);
         if(!(interaction.isInitiatorConfirmed() && interaction.isOwnerConfirmed())){
             throw new RuntimeException("Interaction must be successful for review to be made");
         }
-        User reviewer = this.userDAO.findByUserId(userId).orElseThrow(()-> new RuntimeException("User not found"));
+        User reviewer = this.userService.findByUserId(userId);
         User reviewee;
 
         if(reviewer.getUserId() == interaction.getCandidate().getInitiator().getUserId()){//If the reviewer was the initiator then we make the reviewee the owner

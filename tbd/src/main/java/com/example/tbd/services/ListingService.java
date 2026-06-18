@@ -29,19 +29,28 @@ public class ListingService {
     private ObjectService objectService;
     private ListingDAO listingDAO;
     private ListingMapper listingMapper;
-
+    private ObjectImageService objectImageService;
 
     @Autowired
-    public ListingService(ListingDAO listingDAO, ObjectService objectService, ListingMapper listingMapper){
+    public ListingService(ListingDAO listingDAO, ObjectService objectService, ListingMapper listingMapper, ObjectImageService objectImageService){
         this.listingDAO = listingDAO;
         this.objectService = objectService;
         this.listingMapper = listingMapper;
+        this.objectImageService = objectImageService;
     }
 
     public DetailedListingResponse findListingById(Long listingId){
         Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
-        return this.listingMapper.ListEntityToDetailedListDTO(requestedListing);
+        DetailedListingResponse response =  this.listingMapper.EntityToDetailedListDTO(requestedListing);        
+        response.setImages(this.objectImageService.getImagesByObjectId(requestedListing.getObject().getObjectId()));
+        return response;
 
+
+    }
+
+    public Listing findByListingId(Long listingId){
+        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
+        return requestedListing;
     }
 
       public List<SimpleListingResponse> findListingByName(String name, String objectType){
