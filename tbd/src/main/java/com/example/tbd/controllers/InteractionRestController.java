@@ -1,5 +1,4 @@
 package com.example.tbd.controllers;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -9,22 +8,22 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.tbd.services.InteractionService;
+import com.example.tbd.services.CandidateInteractionService;
 
 @RestController
 public class InteractionRestController {
-    private InteractionService interactionService;
+    private CandidateInteractionService candidateInteractionService;
 
     @Autowired
-    public InteractionRestController(InteractionService interactionService){
-        this.interactionService = interactionService;
+    public InteractionRestController(CandidateInteractionService candidateInteractionService){
+        this.candidateInteractionService = candidateInteractionService;
     }
 
     @PatchMapping("interaction/{interactionId}/confirm")
     public ResponseEntity<String> confirmInteraction(@PathVariable Long interactionId, @RequestParam Long userId){
         HttpHeaders header = new HttpHeaders();
         header.add("Interaction Id: ", interactionId.toString());
-        this.interactionService.confirm(interactionId, userId);
+        this.candidateInteractionService.confirm(interactionId, userId);
         return new ResponseEntity<String>("Successfully confirmed interaction", header, HttpStatus.ACCEPTED);
     }
 }
