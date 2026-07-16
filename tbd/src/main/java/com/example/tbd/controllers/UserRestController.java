@@ -28,7 +28,6 @@ public class UserRestController {
 
     @GetMapping("/search/name/{name}")
     public ResponseEntity<List<UserNameResponse>> getUserByName(@PathVariable String name){
-        System.out.println("controller reached");
         HttpHeaders header = new HttpHeaders();
         header.add("User Name", name);
         return new ResponseEntity<List<UserNameResponse>>(this.userService.findUserByName(name), header, HttpStatus.ACCEPTED);
