@@ -13,19 +13,10 @@ import software.amazon.awssdk.services.s3.S3Client;
 @Configuration
 public class AWSConfiguration {
 
-    @Value("${aws.accessKeyId}")
-    private String accessId;
-
-    @Value("${aws.secretKey}")
-    private String secretKey;
-
-    @Value("${aws.region}")
-    private String region;
 
     @Bean
     public S3Client s3Client(){
-        AwsBasicCredentials credentials = AwsBasicCredentials.create(accessId, secretKey);
-        return S3Client.builder().region(Region.of(region)).credentialsProvider(StaticCredentialsProvider.create(credentials)).build();
+        return S3Client.builder().build();
     }
 
 
