@@ -53,7 +53,9 @@ public class ObjectService {
        return this.objectDAO.findAll(Validation.objectTypeValidation(objectType));
     }
 
-  
+    public void decrementQuantity(Object obj){
+        obj.setQuantity(obj.getQuantity() - 1);
+    }
 
 
     public PostObject createPostObject(PostObjectCreationRequest saveObjectInfo, Long userId){
