@@ -16,16 +16,19 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.tbd.ResponseDTOS.Candidate.CandidateResponse;
 import com.example.tbd.enums.CandidateStatus;
 import com.example.tbd.models.Candidate;
+import com.example.tbd.services.CandidateInteractionService;
 import com.example.tbd.services.CandidateService;
 
 @RestController
 @RequestMapping("/listing/{listingId}/candidate")
 public class CandidateRestController {
     private CandidateService candidateService;
+    private CandidateInteractionService candidateInteractionService;
 
     @Autowired
-    public CandidateRestController(CandidateService candidateService){
+    public CandidateRestController(CandidateService candidateService, CandidateInteractionService candidateInteractionService){
         this.candidateService = candidateService;
+        this.candidateInteractionService = candidateInteractionService;
     }
 
     @GetMapping("")
@@ -50,11 +53,18 @@ public class CandidateRestController {
         return new ResponseEntity<String>("Successfully sent: " + newCandidate.getInitiator().getFirstName(), header, HttpStatus.ACCEPTED);
     }
 
-    @PatchMapping("/{candidateId}/status")
-     public ResponseEntity<String> addCandidate(@PathVariable Long listingId, @RequestParam Long candidateId, @RequestParam CandidateStatus status){
+    @PatchMapping("/{candidateId}/status/dismiss")
+     public ResponseEntity<String> dismissCandidate(@PathVariable Long listingId, @RequestParam Long candidateId, @RequestParam CandidateStatus status){
         HttpHeaders header = new HttpHeaders();
         header.add("Requested Listing: ", listingId.toString());
-        this.candidateService.updateCandidateStatus(candidateId, status);
+        this.candidateService.updateCandidateStatus(candidateId, CandidateStatus.DISMISSED);
         return new ResponseEntity<String>("Successfully updated status: " + status.name(), header, HttpStatus.ACCEPTED);
+    }
+    @PatchMapping("/{candidateId}/status/accept")
+     public ResponseEntity<String> acceptCandidate(@PathVariable Long listingId, @RequestParam Long candidateId){
+        HttpHeaders header = new HttpHeaders();
+        header.add("Requested Listing: ", listingId.toString());
+        this.candidateInteractionService.acceptCandidate(listingId, candidateId);
+        return new ResponseEntity<String>("Successfully updated status: " + "ACCEPTED", header, HttpStatus.ACCEPTED);
     }
 }
