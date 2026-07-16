@@ -17,7 +17,7 @@ public interface ObjectImageDAO extends JpaRepository<ObjectImage, Long>{
     void deleteByImageId(Long imageId);
 
 
-    @Query("SELECT i FROM ObjectImage i WHERE i.object.objectId = :id")
+    @Query("SELECT i FROM ObjectImage i WHERE i.imagesObject.objectId = :id")
     List<ObjectImage> findImageByObjectId(@Param("id") Long objectId);
 
 }
