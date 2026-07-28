@@ -43,7 +43,7 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-central-1
-        script: |
+        run: |
           aws ec2 revoke-security-group-ingress \
               EXISTING_RULES=$(aws ec2 describe-security-group-rules --filters Name=group-id,Values=${{ secrets.AWS_SG }} Name=from-port,Values=22 --query "SecurityGroupRules[*].SecurityGroupRuleId") --output text)
 
