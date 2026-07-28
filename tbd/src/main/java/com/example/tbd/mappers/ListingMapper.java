@@ -21,6 +21,7 @@ public interface ListingMapper {
     List<SimpleListingResponse> ListEntityToListDTO(List<Listing> listings);
 
     @Mapping(target="objectInfo", source="object")
-    DetailedListingResponse ListEntityToDetailedListDTO(Listing listing);
+    @Mapping(target="images", ignore = true)
+    DetailedListingResponse EntityToDetailedListDTO(Listing listing);
 
 }
