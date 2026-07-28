@@ -60,6 +60,6 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY}}
           script: |
             docker pull ${{ secrets.DOCKER_USERNAME }}/springapp
-            docker stop springapp-container || true
-            docker rm springapp-container || true
-            docker run -d -p 8001:8080 --name springapp-container ${{ secrets.DOCKER_USERNAME}}/springapp
+            docker stop springapp || true
+            docker rm springapp || true
+            docker run -d -p 8001:8080 --name springapp ${{ secrets.DOCKER_USERNAME}}/springapp
