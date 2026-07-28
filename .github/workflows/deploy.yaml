@@ -19,14 +19,14 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
         
-      - name: Build Docker Image
-        run: docker build -t ${{ secrets.DOCKER_USERNAME }}/springapp .
 
       - name: Push Docker Image
         uses: docker/build-push-action@v5
         with:
           context: ./tbd
+          push: true
           file: ./tbd/Dockerfile
+          tags: ${{ secrets.DOCKER_USERNAME }}/springapp
 
       - name: Deploy to EC2
         uses: appleboy/ssh-action@master
@@ -34,3 +34,8 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY}}
+          script: |
+            docker pull ${{ secrets.DOCKER_USERNAME }}/springapp
+            docker stop springapp-container || true
+            docker rm springapp-container || true
+            docker run -d -p 8001:8080 --name springapp-container ${{ secrets.DOCKER_USERNAME}}/springapp
