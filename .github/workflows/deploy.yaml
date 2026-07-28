@@ -27,7 +27,6 @@ jobs:
         with:
           context: ./tbd
           file: ./tbd/Dockerfile
-        run: docker push ${{ secrets.DOCKER_USERNAME }}/springapp
 
       - name: Deploy to EC2
         uses: appleboy/ssh-action@master
