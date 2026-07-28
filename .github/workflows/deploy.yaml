@@ -48,8 +48,7 @@ jobs:
       - name: Assign IP
         run: |
           sudo -s
-          aws ec2 revoke-security-group-ingress \
-              EXISTING_RULES=$(aws ec2 describe-security-group-rules --filters Name=group-id,Values=${{ secrets.AWS_SG }} Name=from-port,Values=22 --query "SecurityGroupRules[*].SecurityGroupRuleId" --output text)
+              EXISTING_RULES=$(aws ec2 describe-security-group-rules --group-ids ${{ secrets.AWS_SG }} --filters Name=ip.permission.from-port,Values=22 --query "SecurityGroupRules[*].SecurityGroupRuleId" --output text)
 
               if [! -z "$EXISTING_RULES" ]; then
                 aws ec2 revoke-security-group-ingress --group-id ${{ secrets.AWS_SG }} --security-group-rule-ids $EXISTING_RULES
