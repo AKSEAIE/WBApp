@@ -27,6 +27,16 @@ jobs:
           push: true
           file: ./tbd/Dockerfile
           tags: ${{ secrets.DOCKER_USERNAME }}/springapp
+      
+      - name: Retrieve Runner Ip
+        id: ip 
+        uses:
+          haythem/public-ip@v1.3
+        
+      - name: Print Public IP 
+        run: |
+          echo $ {{ steps.ip.outputs.ipv4 }}
+          echo $ {{ steps.ip.outputs.ipv6 }}
 
       - name: Deploy to EC2
         uses: appleboy/ssh-action@master
