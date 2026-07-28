@@ -35,8 +35,8 @@ jobs:
         
       - name: Print Public IP 
         run: |
-          echo $ {{ steps.ip.outputs.ipv4 }}
-          echo $ {{ steps.ip.outputs.ipv6 }}
+          echo ${{ steps.ip.outputs.ipv4 }}
+          echo ${{ steps.ip.outputs.ipv6 }}
 
       - name: Deploy to EC2
         uses: appleboy/ssh-action@master
