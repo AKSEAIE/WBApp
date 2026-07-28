@@ -51,8 +51,7 @@ jobs:
             aws ec2 revoke-security-group-ingress --group-id ${{ secrets.AWS_SG }} --security-group-rule-ids $EXISTING_RULES
           fi
 
-          aws ec2 authorize-security-group-ingress ${{ secrets.AWS_SG }} --protocol tcp --port 22 --cidr $${{ env.IP_ADDRESS }}
-          exit
+          aws ec2 authorize-security-group-ingress --group-id ${{ secrets.AWS_SG }} --protocol tcp --port 22 --cidr ${{ env.IP_ADDRESS }}
       - name: Deploy to EC2
         uses: appleboy/ssh-action@master
         with:
