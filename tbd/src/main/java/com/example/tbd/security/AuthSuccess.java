@@ -31,12 +31,14 @@ public class AuthSuccess implements AuthenticationSuccessHandler {
         OidcUser user = (OidcUser)authentication.getPrincipal(); 
         String token = this.authService.oAuthUserCreation(user);
         response.setContentType("application/json");
-        response.getWriter().write(token);}
+        response.sendRedirect("http://localhost:5173/auth/callback?token="+token);
+        response.getWriter().write(token);
+    }
         catch(Exception e){
             e.printStackTrace();
             throw e;
         }
 
+    
     }
-
 }
