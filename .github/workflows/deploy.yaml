@@ -48,13 +48,13 @@ jobs:
       - name: Assign IP
         run: |
           sudo -s
-              EXISTING_RULES=$(aws ec2 describe-security-group-rules --filters Name=group-id,Values=${{ secrets.AWS_SG }} --query "SecurityGroupRules[?FromPort==\`22\`].SecurityGroupRuleId" --output text)
-              if [! -z "$EXISTING_RULES" ]; then
-                aws ec2 revoke-security-group-ingress --group-id ${{ secrets.AWS_SG }} --security-group-rule-ids $EXISTING_RULES
-              fi
+          EXISTING_RULES=$(aws ec2 describe-security-group-rules --filters Name=group-id,Values=${{ secrets.AWS_SG }} --query "SecurityGroupRules[?FromPort==\`22\`].SecurityGroupRuleId" --output text)
+          if [! -z "$EXISTING_RULES" ]; then
+            aws ec2 revoke-security-group-ingress --group-id ${{ secrets.AWS_SG }} --security-group-rule-ids $EXISTING_RULES
+          fi
 
-              aws ec2 authorize-security-group-ingress ${{ secrets.AWS_SG }} --protocol tcp --port 22 --cidr $${{ env.IP_ADDRESS }}
-              exit
+          aws ec2 authorize-security-group-ingress ${{ secrets.AWS_SG }} --protocol tcp --port 22 --cidr $${{ env.IP_ADDRESS }}
+          exit
       - name: Deploy to EC2
         uses: appleboy/ssh-action@master
         with:
