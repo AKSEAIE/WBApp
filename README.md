@@ -1,2 +1,0 @@
-# WBApp
-E-Commerce Applicatoin
