@@ -2,6 +2,8 @@ package com.example.tbd.ResponseDTOS.Object;
 
 import java.util.List;
 
+import com.example.tbd.ResponseDTOS.ObjectImage.ObjectImageResponse;
+import com.example.tbd.ResponseDTOS.User.UserNameResponse;
 import com.example.tbd.enums.Category;
 import com.example.tbd.models.ObjectImage;
 import com.example.tbd.models.User;
@@ -14,14 +16,14 @@ public class DetailedObjectInfoResponse {
     private String description;
     private String location;
     private String image;
-    private User user;
-    private List<ObjectImage> images;
+    private UserNameResponse user;
+    private List<ObjectImageResponse> images;
 
 
 
 
     
-    public DetailedObjectInfoResponse(String name, Double price, Category category, int quantity, String description, String location, String image, User user, List<ObjectImage> images) {
+    public DetailedObjectInfoResponse(String name, Double price, Category category, int quantity, String description, String location, String image, UserNameResponse user, List<ObjectImageResponse> images) {
         this.name = name;
         this.price = price;
         this.category = category;
@@ -74,16 +76,16 @@ public class DetailedObjectInfoResponse {
     public void setImage(String image) {
         this.image = image;
     }
-    public User getUser() {
+    public UserNameResponse getUser() {
         return user;
     }
-    public void setUser(User user) {
+    public void setUser(UserNameResponse user) {
         this.user = user;
     }
-    public List<ObjectImage> getImages() {
+    public List<ObjectImageResponse> getImages() {
         return images;
     }
-    public void setImages(List<ObjectImage> images) {
+    public void setImages(List<ObjectImageResponse> images) {
         this.images = images;
     }
 
