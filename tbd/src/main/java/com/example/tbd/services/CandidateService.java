@@ -22,16 +22,14 @@ public class CandidateService {
     private UserService userService;
     private ListingService listingService;
     private CandidateDAO candidateDAO;
-    private InteractionService interactionService;
     private CandidateMapper candidateMapper;
 
 
     @Autowired
-    public CandidateService(CandidateDAO candidateDAO, ListingService listingService, UserService userService, InteractionService interactionService, CandidateMapper candidateMapper){
+    public CandidateService(CandidateDAO candidateDAO, ListingService listingService, UserService userService,  CandidateMapper candidateMapper){
         this.candidateDAO = candidateDAO;
         this.listingService = listingService;
         this.userService = userService;
-        this.interactionService = interactionService;
         this.candidateMapper = candidateMapper;
     }
 
@@ -68,12 +66,7 @@ public class CandidateService {
 
     public void updateCandidateStatus(Long candidateId, CandidateStatus cStatus){
         Candidate requestedCandidate = this.candidateDAO.findByCandidateId(candidateId).orElseThrow(()-> new RuntimeException("Candidate not found"));
-        if(cStatus == CandidateStatus.ACCEPTED){
-            this.interactionService.createInteraction(candidateId);
-        }
-
         requestedCandidate.setStatus(cStatus);
-
         this.candidateDAO.save(requestedCandidate);
 
     }

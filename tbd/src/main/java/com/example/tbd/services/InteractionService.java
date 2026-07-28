@@ -21,12 +21,14 @@ public class InteractionService {
     private ListingService listingService;
     private InteractionDAO interactionDAO;
     private CandidateService candidateService;
+    private ObjectService objectService;
 
     @Autowired
-    public InteractionService(InteractionDAO interactionDAO, CandidateService candidateService, ListingService listingService){
+    public InteractionService(InteractionDAO interactionDAO, CandidateService candidateService, ListingService listingService, ObjectService objectService){
         this.interactionDAO = interactionDAO;
         this.candidateService = candidateService;
         this.listingService= listingService;
+        this.objectService = objectService;
     }
 
 
@@ -42,7 +44,7 @@ public class InteractionService {
             throw new RuntimeException("Candidate is not accepted by lister");
         }
 
-        if(this.interactionDAO.findCandidateByCandidateId(candidateId).isPresent()){
+        if(this.interactionDAO.findCandidateByCandidateId(requestedCandidate.getCandidateId()).isPresent()){
             throw new RuntimeException("Candidate already has an interaction");
         }
 
@@ -53,7 +55,8 @@ public class InteractionService {
         return interactionDAO.save(newInteraction);
     }
 
-    public void confirm(Long interactionId, Long userId){
+    public int confirm(Long interactionId, Long userId){
+        int check = 0;
         Interaction requestedInteraction = this.interactionDAO.findByInteractionId(interactionId).orElseThrow(()-> new RuntimeException("Interaction doesn't exist"));
 
         if(requestedInteraction.getCandidate().getInitiator().getUserId() == userId){//Checks if the initiator is the one who confirmed
@@ -66,15 +69,15 @@ public class InteractionService {
 
         if(requestedInteraction.isInitiatorConfirmed() && requestedInteraction.isOwnerConfirmed()){
             Listing associatedListing = this.listingService.findByListingId(requestedInteraction.getCandidate().getCandidateListing().getListingId());
-            this.candidateService.updateAllStatusToDismissedByListingId(associatedListing.getListingId());//Sets all other candidates to dismissed
-
             if(associatedListing.getObject().getQuantity() > 1){
-                associatedListing.getObject().setQuantity(associatedListing.getObject().getQuantity() - 1); //Reduce quantity by one
+               this.objectService.decrementQuantity(associatedListing.getObject()); //Reduce quantity by one
+                check = 1;
             }
             else{
+                check = 2;
                 associatedListing.setStatus(Status.INTERACTION_INACTIVE);
             }
-
     }
+    return check;
 }
 }
