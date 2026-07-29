@@ -31,7 +31,7 @@ public class AuthSuccess implements AuthenticationSuccessHandler {
         OidcUser user = (OidcUser)authentication.getPrincipal(); 
         String token = this.authService.oAuthUserCreation(user);
         response.setContentType("application/json");
-        response.sendRedirect("/auth/callback?token="+token);
+        response.sendRedirect("https://wbapp-fe.pages.dev/auth/callback?token="+token);
         response.getWriter().write(token);
     }
         catch(Exception e){
