@@ -6,8 +6,8 @@ import com.example.tbd.enums.Condition;
 public class PostObjectCreationRequest extends ObjectCreationRequest{
     private Condition condition = null;
     private boolean messagingAllowed = false;
-    public PostObjectCreationRequest(String name, Double price, Category category, int quantity, String description, String location, String image, Condition condition) {
-        super(name, price, category, quantity, description, location, image);
+    public PostObjectCreationRequest(String name, Double price, Category category, int quantity, String description, String location, Condition condition) {
+        super(name, price, category, quantity, description, location);
         this.condition = condition;
     }
 

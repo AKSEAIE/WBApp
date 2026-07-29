@@ -9,17 +9,17 @@ private String name;
     private int quantity = 1;
     private String description;
     private String location;
-    private String image;
+    // private String image;
     
 
-    public ObjectCreationRequest(String name, Double price, Category category, int quantity, String description, String location, String image) {
+    public ObjectCreationRequest(String name, Double price, Category category, int quantity, String description, String location) {
         this.name = name;
         this.price = price;
         this.category = category;
         this.quantity = quantity;
         this.description = description;
         this.location = location;
-        this.image = image;
+        // this.image = image;
     }
 
     public String getName() {
@@ -70,13 +70,13 @@ private String name;
         this.location = location;
     }
 
-    public String getImage() {
-        return image;
-    }
+    // public String getImage() {
+    //     return image;
+    // }
 
-    public void setImage(String image) {
-        this.image = image;
-    }
+    // public void setImage(String image) {
+    //     this.image = image;
+    // }
 
 
 }

@@ -42,7 +42,7 @@ public class ObjectService {
             toBeSaved.setCategory(setterObject.getCategory());
             toBeSaved.setPrice(setterObject.getPrice());
             toBeSaved.setDescription(setterObject.getDescription());
-            toBeSaved.setImage(setterObject.getImage());//may need to be changed
+            // toBeSaved.setImage(setterObject.getImage());//may need to be changed
             toBeSaved.setLocation(setterObject.getLocation());
             toBeSaved.setQuantity(setterObject.getQuantity());
     }
