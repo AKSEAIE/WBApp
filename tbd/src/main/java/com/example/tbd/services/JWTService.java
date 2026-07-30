@@ -20,7 +20,7 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JWTService{
 
-    @Value("${jwt.secretkey}")
+    @Value("${JWTSecret}")
     private String jwtSecretKey;
 
     @Value("${jwt.secretkey.expiration}")
