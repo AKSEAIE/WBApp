@@ -17,6 +17,7 @@ public interface UserDAO extends JpaRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE LOWER(CONCAT(u.firstName, ' ', u.lastName)) LIKE LOWER(CONCAT('%', :name , '%'))")
     List<User> findByName(@Param("name") String name);
 
+    @Query("SELECT u FROM User u WHERE u.userId = :userId")
     Optional<User> findByUserId(Long userId);
 
     void deleteByUserId(Long userId);
