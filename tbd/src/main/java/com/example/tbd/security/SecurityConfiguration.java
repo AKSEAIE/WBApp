@@ -38,25 +38,26 @@ public class SecurityConfiguration {
     public SecurityFilterChain filterChain(HttpSecurity http)throws Exception{        
         System.out.println("amazing it reached2222");
 
-        http.authorizeHttpRequests((auth)->auth.
+        http.
+        authorizeHttpRequests((auth)->auth.
         anyRequest().
         authenticated()).
         sessionManagement((session)-> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).
         oauth2Login((oauth)->oauth.
         successHandler(this.authSuccess)).exceptionHandling((except)->except.authenticationEntryPoint((request, response, exception)->response.sendError(HttpServletResponse.SC_UNAUTHORIZED))).
         addFilterBefore(this.jwtAuthFilter, UsernamePasswordAuthenticationFilter.class).
-        cors((cors)->cors.configurationSource(corsScience()));
+        cors((cors)->cors.configurationSource(corsScience())).csrf((csrf)->csrf.disable());
     
         return http.build();
 }
 
     @Bean
-    @Order(Ordered.HIGHEST_PRECEDENCE)
+    // @Order(Ordered.HIGHEST_PRECEDENCE)
     public UrlBasedCorsConfigurationSource corsScience(){
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(Arrays.asList("http://localhost:5173"));
         config.setAllowedMethods(Arrays.asList("GET", "POST"));
-        config.setAllowedHeaders(Arrays.asList("Authorization"));
+        config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
         config.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
