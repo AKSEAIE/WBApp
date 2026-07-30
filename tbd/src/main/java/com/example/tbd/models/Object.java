@@ -2,6 +2,7 @@ package com.example.tbd.models;
 
 import java.util.List;
 
+import com.example.tbd.ResponseDTOS.User.UserNameResponse;
 import com.example.tbd.enums.Category;
 
 import jakarta.persistence.CascadeType;
@@ -47,11 +48,10 @@ public abstract class Object {
     @Column(length=3000, nullable=false)
     private String description;
 
-
     @Column(length=200, nullable = false)
     private String location;
 
-    @Column(length=300, nullable=false)
+    @Column(length=300, nullable=true)
     private String image;
 
 
