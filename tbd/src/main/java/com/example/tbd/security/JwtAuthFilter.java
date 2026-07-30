@@ -1,6 +1,7 @@
 package com.example.tbd.security;
 
 import java.io.IOException;
+import java.util.Enumeration;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,14 +33,16 @@ public class JwtAuthFilter extends OncePerRequestFilter{
             throws ServletException, IOException {
         System.out.println("Auth filter reached");
         String authHeader = request.getHeader("Authorization");
+        System.out.println(authHeader);
         String token = null;
-        String userId = null;
+        Long userId = null;
         if(authHeader != null && authHeader.startsWith("Bearer ")){
             System.out.println("zero");
             token = authHeader.substring(7);
             System.out.println(token);
-            userId = this.jwtService.getIdFromToken(token);   
-            System.out.println(userId);
+            System.out.println("from auth filter token: "+ this.jwtService.getIdFromToken(token));
+            userId = Long.parseLong(this.jwtService.getIdFromToken(token));   
+            System.out.println("from auth filter: "+ userId);
         }
         else{
             System.out.println("reached else statement");;
@@ -52,10 +55,10 @@ public class JwtAuthFilter extends OncePerRequestFilter{
             System.out.println("second");
         }
         System.out.println("reached do filter");
-        System.out.println(request.getReader().readLine());
+        // System.out.println(request.getReader().readLine());
         // System.out.println(response.getReaad());
         System.out.println("Authentication in context: " + 
-    SecurityContextHolder.getContext().getAuthentication());
+    SecurityContextHolder.getContext().getAuthentication().getPrincipal());
         filterChain.doFilter(request, response);
         System.out.println("the absolute point");
     }
