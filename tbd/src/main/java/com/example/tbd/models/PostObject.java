@@ -20,7 +20,7 @@ public class PostObject extends Object{
 
     @Enumerated(EnumType.STRING)
     @Column(length=30, nullable=false)
-    private Condition condition;
+    private Condition condition=Condition.NEW;
 
     
     @Column(nullable=false)
