@@ -1,0 +1,65 @@
+name: CI/CD pip
+
+on:
+  push:
+    branches:
+      - backend
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Login to DockerHub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+        
+
+      - name: Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./tbd
+          push: true
+          file: ./tbd/Dockerfile
+          tags: ${{ secrets.DOCKER_USERNAME }}/springapp
+      
+      - name: Retrieve Runner Ip
+        id: ip 
+        uses:
+          haythem/public-ip@v1.3
+        
+      - name: Print Public IP 
+        run: |
+          echo "IP_ADDRESS=${{ steps.ip.outputs.ipv4 }}" >> $GITHUB_ENV
+          
+      - name: AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-central-1
+
+      - name: Assign IP
+        run: |
+          EXISTING_RULES=$(aws ec2 describe-security-group-rules --filters Name=group-id,Values=${{ secrets.AWS_SG }} --query "SecurityGroupRules[?FromPort==\`22\`].SecurityGroupRuleId" --output text)
+          if [ ! -z "$EXISTING_RULES" ]; then
+            aws ec2 revoke-security-group-ingress --group-id ${{ secrets.AWS_SG }} --security-group-rule-ids $EXISTING_RULES
+          fi
+
+          aws ec2 authorize-security-group-ingress --group-id ${{ secrets.AWS_SG }} --protocol tcp --port 22 --cidr ${{ env.IP_ADDRESS }}/32
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY}}
+          script: |
+            docker pull ${{ secrets.DOCKER_USERNAME }}/springapp
+            docker stop springapp || true
+            docker rm springapp || true
+            docker run -d -p 8001:8080 --name springapp ${{ secrets.DOCKER_USERNAME}}/springapp
