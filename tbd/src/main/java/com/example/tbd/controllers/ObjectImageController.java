@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,10 +30,10 @@ public class ObjectImageController {
     }
 
     @PostMapping("/{objectId}/addImages")
-    public ResponseEntity<String> postMethodName(@PathVariable Long objectId, @RequestParam List<MultipartFile> files) {
+    public ResponseEntity<String> postMethodName(@PathVariable Long objectId, @RequestParam List<MultipartFile> files, @AuthenticationPrincipal Long userId) {
         HttpHeaders header = new HttpHeaders();
         header.add("Number of images: ", String.valueOf(files.size()));
-        return new ResponseEntity<String>(this.objectImageService.addObject(objectId, files), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<String>(this.objectImageService.addObject(objectId, files, userId), header, HttpStatus.ACCEPTED);
     }
     
 

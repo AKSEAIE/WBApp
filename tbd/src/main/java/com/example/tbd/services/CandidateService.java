@@ -43,7 +43,7 @@ public class CandidateService {
     }
 
     public List<CandidateResponse> findByName(Long listingId, String name){
-        if(!Validation.nameValidation(name)){
+        if(!Validation.fullNameValidation(name)){
             throw new RuntimeException("Incorrect name format");
         }
         return this.candidateMapper.ListEntityToResponse(this.candidateDAO.findByName(listingId, name));
@@ -52,6 +52,9 @@ public class CandidateService {
     public Candidate createCandidate(Long listingId, Long initiatorId){
         Listing requestedListing = this.listingService.findByListingId(listingId);
         User initiator = this.userService.findByUserId(initiatorId);
+        if(initiator.getUserId().equals(requestedListing.getListingsUser().getUserId())){
+            throw new RuntimeException("Cannot express interest in your own listing");
+        }
         if(this.candidateDAO.findCandidateByListingIdAndUserId(listingId, initiatorId).isPresent()){
             throw new RuntimeException("Already a candidate");
         }
@@ -64,8 +67,11 @@ public class CandidateService {
         return this.candidateDAO.save(newCandidate);
     }
 
-    public void updateCandidateStatus(Long candidateId, CandidateStatus cStatus){
+    public void updateCandidateStatus(Long candidateId, CandidateStatus cStatus, Long ownerId){
         Candidate requestedCandidate = this.candidateDAO.findByCandidateId(candidateId).orElseThrow(()-> new RuntimeException("Candidate not found"));
+        if(!requestedCandidate.getOwner().getUserId().equals(ownerId)){
+            throw new RuntimeException("Not authorized to update this candidate");
+        }
         requestedCandidate.setStatus(cStatus);
         this.candidateDAO.save(requestedCandidate);
 

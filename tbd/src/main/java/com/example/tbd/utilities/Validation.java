@@ -12,6 +12,11 @@ public final class Validation {
         return namePattern.matcher(value).find();
     }
 
+    public static boolean fullNameValidation(String value){
+        Pattern fullNamePattern = Pattern.compile("^[a-zA-Z]+(\\s[a-zA-Z]+)*$");
+        return fullNamePattern.matcher(value).find();
+    }
+
     public static String objectTypeValidation(String type){
          if(type.equalsIgnoreCase("SALE")){
             return "SALE";
@@ -27,7 +32,7 @@ public final class Validation {
         if(min == null){min = 0.00;}
         if(max == null){max = 10000000.00;}
 
-        if(min > 0 || max > 10000000 || min > max){
+        if(min < 0 || max > 10000000 || min > max){
             return false;
         }
 

@@ -34,10 +34,10 @@ public class S3Service {
     @Value("${aws.cdn.link}")
     private String cdn;
 
-    @Value("${r2.CFAID")
+    @Value("${r2.aid}")
     private String accessId;
 
-    @Value("${r2.CFAK")
+    @Value("${r2.ak}")
     private String accessKey;
 
     S3Service(S3Client s3Client) {
@@ -53,10 +53,8 @@ public class S3Service {
     }
 
     public String getExtension(String url){
-        int index = url.indexOf(".");
-        String extension = url.substring(index);
-        System.out.println(extension);
-        return extension;
+        int index = url.lastIndexOf(".");
+        return index == -1 ? "" : url.substring(index);
     }
 
     public String retrieveObject(String keyName){

@@ -64,13 +64,16 @@ public class ReviewService {
         User reviewer = this.userService.findByUserId(userId);
         User reviewee;
 
-        if(reviewer.getUserId() == interaction.getCandidate().getInitiator().getUserId()){//If the reviewer was the initiator then we make the reviewee the owner
+        if(reviewer.getUserId().equals(interaction.getCandidate().getInitiator().getUserId())){//If the reviewer was the initiator then we make the reviewee the owner
             reviewee = interaction.getCandidate().getOwner();
-        }      
-        else{
+        }
+        else if(reviewer.getUserId().equals(interaction.getCandidate().getOwner().getUserId())){
             reviewee = interaction.getCandidate().getInitiator();//Otherwise, the reviewer must be the owner, and so the reviewee is the initiator
         }
-        
+        else{
+            throw new RuntimeException("Not authorized to review this interaction");
+        }
+
         Review newReview = this.reviewMapper.ReviewRequestToEntity(newReviewInfo);
         newReview.setReviewerUser(reviewer);
         newReview.setRevieweeUser(reviewee);

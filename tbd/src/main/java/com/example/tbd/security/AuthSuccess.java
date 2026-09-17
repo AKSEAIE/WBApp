@@ -3,6 +3,7 @@ package com.example.tbd.security;
 import java.io.IOException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
@@ -19,6 +20,9 @@ import jakarta.servlet.http.HttpServletResponse;
 public class AuthSuccess implements AuthenticationSuccessHandler {
     private AuthenticationService authService;
 
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
+
     @Autowired
     public AuthSuccess(AuthenticationService authService){
         this.authService = authService;
@@ -31,7 +35,7 @@ public class AuthSuccess implements AuthenticationSuccessHandler {
         OidcUser user = (OidcUser)authentication.getPrincipal(); 
         String token = this.authService.oAuthUserCreation(user);
         response.setContentType("application/json");
-        response.sendRedirect("https://wbapp-fe.pages.dev/auth/callback?token="+token);
+        response.sendRedirect(this.frontendUrl + "/auth/callback?token="+token);
         response.getWriter().write(token);
     }
         catch(Exception e){

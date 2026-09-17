@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,7 +47,7 @@ public class CandidateRestController {
     }
 
     @PostMapping("/createCandidate")
-    public ResponseEntity<String> addCandidate(@PathVariable Long listingId, @RequestParam Long initiatorId){
+    public ResponseEntity<String> addCandidate(@PathVariable Long listingId, @AuthenticationPrincipal Long initiatorId){
         HttpHeaders header = new HttpHeaders();
         header.add("Requested Listing: ", listingId.toString());
         Candidate newCandidate = this.candidateService.createCandidate(listingId, initiatorId);
@@ -54,17 +55,17 @@ public class CandidateRestController {
     }
 
     @PatchMapping("/{candidateId}/status/dismiss")
-     public ResponseEntity<String> dismissCandidate(@PathVariable Long listingId, @RequestParam Long candidateId, @RequestParam CandidateStatus status){
+     public ResponseEntity<String> dismissCandidate(@PathVariable Long listingId, @RequestParam Long candidateId, @AuthenticationPrincipal Long userId){
         HttpHeaders header = new HttpHeaders();
         header.add("Requested Listing: ", listingId.toString());
-        this.candidateService.updateCandidateStatus(candidateId, CandidateStatus.DISMISSED);
-        return new ResponseEntity<String>("Successfully updated status: " + status.name(), header, HttpStatus.ACCEPTED);
+        this.candidateService.updateCandidateStatus(candidateId, CandidateStatus.DISMISSED, userId);
+        return new ResponseEntity<String>("Successfully updated status: " + CandidateStatus.DISMISSED.name(), header, HttpStatus.ACCEPTED);
     }
     @PatchMapping("/{candidateId}/status/accept")
-     public ResponseEntity<String> acceptCandidate(@PathVariable Long listingId, @RequestParam Long candidateId){
+     public ResponseEntity<String> acceptCandidate(@PathVariable Long listingId, @RequestParam Long candidateId, @AuthenticationPrincipal Long userId){
         HttpHeaders header = new HttpHeaders();
         header.add("Requested Listing: ", listingId.toString());
-        this.candidateInteractionService.acceptCandidate(listingId, candidateId);
+        this.candidateInteractionService.acceptCandidate(listingId, candidateId, userId);
         return new ResponseEntity<String>("Successfully updated status: " + "ACCEPTED", header, HttpStatus.ACCEPTED);
     }
 }

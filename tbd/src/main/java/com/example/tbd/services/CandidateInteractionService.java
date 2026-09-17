@@ -17,8 +17,8 @@ public class CandidateInteractionService {
         this.interactionService = interactionService;
     }
 
-    public void acceptCandidate(Long listingId ,Long candidateId){
-        this.candidateService.updateCandidateStatus(candidateId, CandidateStatus.ACCEPTED);
+    public void acceptCandidate(Long listingId ,Long candidateId, Long ownerId){
+        this.candidateService.updateCandidateStatus(candidateId, CandidateStatus.ACCEPTED, ownerId);
         this.interactionService.createInteraction(candidateId);
     }
 

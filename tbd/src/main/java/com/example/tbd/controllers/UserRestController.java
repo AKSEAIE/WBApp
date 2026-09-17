@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -34,7 +35,10 @@ public class UserRestController {
     }
 
     @PatchMapping("/change/update/{userId}")
-    public ResponseEntity<String> updateExistingUser(@PathVariable Long userId, @RequestBody UserUpdateRequest newUserInfo){
+    public ResponseEntity<String> updateExistingUser(@PathVariable Long userId, @RequestBody UserUpdateRequest newUserInfo, @AuthenticationPrincipal Long authenticatedUserId){
+        if(!userId.equals(authenticatedUserId)){
+            throw new RuntimeException("Not authorized to update this user");
+        }
         HttpHeaders header = new HttpHeaders();
         header.add("Updated User", newUserInfo.getFirstName() + " " + newUserInfo.getLastName());
         this.userService.updateUserInfo(userId, newUserInfo);
@@ -42,7 +46,10 @@ public class UserRestController {
     }
 
     @DeleteMapping("/change/delete/{userId}")
-    public ResponseEntity<String> deleteExistingUser(@PathVariable Long userId){
+    public ResponseEntity<String> deleteExistingUser(@PathVariable Long userId, @AuthenticationPrincipal Long authenticatedUserId){
+        if(!userId.equals(authenticatedUserId)){
+            throw new RuntimeException("Not authorized to delete this user");
+        }
         HttpHeaders header = new HttpHeaders();
         header.add("User Deleted", "Deleted");
         this.userService.deleteUserById(userId);

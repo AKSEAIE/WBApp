@@ -29,15 +29,12 @@ public class SecurityConfiguration {
 
     @Autowired
     public SecurityConfiguration(JwtAuthFilter jwtAuthFilter, AuthSuccess authSuccess){
-        System.out.println("amazing it reached");
         this.jwtAuthFilter = jwtAuthFilter;
         this.authSuccess = authSuccess;
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http)throws Exception{        
-        System.out.println("amazing it reached2222");
-
+    public SecurityFilterChain filterChain(HttpSecurity http)throws Exception{
         http.
         authorizeHttpRequests((auth)->auth.
         anyRequest().
@@ -56,7 +53,7 @@ public class SecurityConfiguration {
     public UrlBasedCorsConfigurationSource corsScience(){
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(Arrays.asList("http://localhost:5173"));
-        config.setAllowedMethods(Arrays.asList("GET", "POST"));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PATCH", "DELETE", "PUT"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
         config.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

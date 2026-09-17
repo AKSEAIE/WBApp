@@ -61,14 +61,16 @@ public class ObjectService {
     public PostObject createPostObject(PostObjectCreationRequest saveObjectInfo, Long userId){
         User requestedUser = this.userService.findByUserId(userId);
         Object requestedObject = this.objectDAO.findByObjectAndUser(saveObjectInfo.getName(), requestedUser.getUserId()).orElse(null);
-        if(!(requestedObject == null)){
-            requestedObject.setQuantity(requestedObject.getQuantity()+1);//Increase quantity by one
-            return null;
+        if(requestedObject instanceof PostObject existingObject){
+            existingObject.setQuantity(existingObject.getQuantity()+1);//Increase quantity by one
+            return this.pObjectService.saveObject(existingObject);
         }
 
         PostObject reqObject = new PostObject();
         setter(reqObject, saveObjectInfo);
         reqObject.setUser(requestedUser);
+        if(saveObjectInfo.getCondition() != null) reqObject.setCondition(saveObjectInfo.getCondition());
+        reqObject.setMessagingAllowed(Boolean.TRUE.equals(saveObjectInfo.isMessagingAllowed()));
         return this.pObjectService.saveObject(reqObject);
 
         }
@@ -76,9 +78,9 @@ public class ObjectService {
     public Object createRequestObject(RequestObjectCreationRequest saveObjectInfo, Long userId){
         User requestedUser = this.userService.findByUserId(userId);
         Object requestedObject = this.objectDAO.findByObjectAndUser(saveObjectInfo.getName(), requestedUser.getUserId()).orElse(null);
-        if(!(requestedObject == null)){
-            requestedObject.setQuantity(requestedObject.getQuantity()+1);//Increase quantity by one
-            return null;
+        if(requestedObject instanceof RequestObject existingObject){
+            existingObject.setQuantity(existingObject.getQuantity()+1);//Increase quantity by one
+            return this.objectDAO.save(existingObject);
         }
         RequestObject newRequestObject = new RequestObject();
         setter(newRequestObject, saveObjectInfo);

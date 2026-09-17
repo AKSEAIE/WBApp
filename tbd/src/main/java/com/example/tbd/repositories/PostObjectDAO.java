@@ -6,6 +6,7 @@ import com.example.tbd.models.PostObject;
 
 public interface PostObjectDAO extends JpaRepository<PostObject, Long>{
 
-    
+    @Override
+    PostObject save(PostObject savedObject);
 
 }

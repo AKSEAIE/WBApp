@@ -5,10 +5,9 @@ import java.util.List;
 import com.example.tbd.ResponseDTOS.ObjectImage.ObjectImageResponse;
 import com.example.tbd.ResponseDTOS.User.UserNameResponse;
 import com.example.tbd.enums.Category;
-import com.example.tbd.models.ObjectImage;
-import com.example.tbd.models.User;
 
 public class DetailedObjectInfoResponse {
+    private Long objectId;
     private String name;
     private Double price;
     private Category category;
@@ -23,7 +22,8 @@ public class DetailedObjectInfoResponse {
 
 
     
-    public DetailedObjectInfoResponse(String name, Double price, Category category, int quantity, String description, String location, String image, UserNameResponse user, List<ObjectImageResponse> images) {
+    public DetailedObjectInfoResponse(Long objectId, String name, Double price, Category category, int quantity, String description, String location, String image, UserNameResponse user, List<ObjectImageResponse> images) {
+        this.objectId = objectId;
         this.name = name;
         this.price = price;
         this.category = category;
@@ -34,6 +34,8 @@ public class DetailedObjectInfoResponse {
         this.user = user;
         this.images = images;
     }
+
+    
     public String getName() {
         return name;
     }
@@ -87,6 +89,14 @@ public class DetailedObjectInfoResponse {
     }
     public void setImages(List<ObjectImageResponse> images) {
         this.images = images;
+    }
+
+    public Long getObjectId() {
+        return objectId;
+    }
+
+    public void setObjectId(Long objectId) {
+        this.objectId = objectId;
     }
 
     

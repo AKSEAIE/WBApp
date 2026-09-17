@@ -5,7 +5,7 @@ import com.example.tbd.enums.Condition;
 
 public class PostObjectCreationRequest extends ObjectCreationRequest{
     private Condition condition = null;
-    private boolean messagingAllowed = false;
+    private Boolean messagingAllowed = false;
     public PostObjectCreationRequest(String name, Double price, Category category, int quantity, String description, String location, Condition condition, boolean messagingAllowed) {
         super(name, price, category, quantity, description, location);
         this.condition = condition;
@@ -23,11 +23,11 @@ public class PostObjectCreationRequest extends ObjectCreationRequest{
         this.condition = condition;
     }
 
-    public boolean isMessagingAllowed() {
+    public Boolean isMessagingAllowed() {
         return messagingAllowed;
     }
 
-    public void setMessagingAllowed(boolean messagingAllowed) {
+    public void setMessagingAllowed(Boolean messagingAllowed) {
         this.messagingAllowed = messagingAllowed;
     }
     

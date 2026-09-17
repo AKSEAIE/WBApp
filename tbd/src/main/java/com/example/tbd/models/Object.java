@@ -52,7 +52,7 @@ public abstract class Object {
     private String location;
 
     @Column(length=300, nullable=true)
-    private String image;
+    private String image= "https://upload.wikimedia.org/wikipedia/commons/a/ab/BLANK.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original";
 
 
     @ManyToOne

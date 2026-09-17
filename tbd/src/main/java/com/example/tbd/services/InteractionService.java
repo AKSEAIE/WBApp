@@ -59,11 +59,18 @@ public class InteractionService {
         int check = 0;
         Interaction requestedInteraction = this.interactionDAO.findByInteractionId(interactionId).orElseThrow(()-> new RuntimeException("Interaction doesn't exist"));
 
-        if(requestedInteraction.getCandidate().getInitiator().getUserId() == userId){//Checks if the initiator is the one who confirmed
+        boolean isInitiator = requestedInteraction.getCandidate().getInitiator().getUserId().equals(userId);
+        boolean isOwner = requestedInteraction.getCandidate().getOwner().getUserId().equals(userId);
+
+        if(!isInitiator && !isOwner){
+            throw new RuntimeException("Not authorized to confirm this interaction");
+        }
+
+        if(isInitiator){//Checks if the initiator is the one who confirmed
             requestedInteraction.setInitiatorConfirmed(true);
         }
 
-        if(requestedInteraction.getCandidate().getOwner().getUserId() == userId){//Checks if the owner is the one who confirmed
+        if(isOwner){//Checks if the owner is the one who confirmed
             requestedInteraction.setOwnerConfirmed(true);
         }
 

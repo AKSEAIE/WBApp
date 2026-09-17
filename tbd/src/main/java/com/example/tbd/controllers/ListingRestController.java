@@ -6,6 +6,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -19,6 +20,7 @@ import com.example.tbd.RequestDTOS.Object.PostObjectCreationRequest;
 import com.example.tbd.RequestDTOS.Object.RequestObjectCreationRequest;
 import com.example.tbd.ResponseDTOS.Listing.DetailedListingResponse;
 import com.example.tbd.ResponseDTOS.Listing.SimpleListingResponse;
+import com.example.tbd.ResponseDTOS.Object.ObjectCreationResponse;
 import com.example.tbd.enums.Category;
 import com.example.tbd.enums.Status;
 import com.example.tbd.models.Listing;
@@ -26,6 +28,7 @@ import com.example.tbd.services.ListingService;
 
 @RestController
 @RequestMapping("/listing")
+@CrossOrigin(origins = "${app.frontend-url}")
 public class ListingRestController {
 
     private ListingService listingService;
@@ -66,37 +69,38 @@ public class ListingRestController {
     }
 
     @PostMapping("/newPostListing")
-    public ResponseEntity<String> createNewPostListing(@RequestBody PostObjectCreationRequest newObjectInfo, @AuthenticationPrincipal Long userId){
+    public ResponseEntity<ObjectCreationResponse> createNewPostListing(@RequestBody PostObjectCreationRequest newObjectInfo, @AuthenticationPrincipal Long userId){
         HttpHeaders header = new HttpHeaders();
         header.add("New Listing", newObjectInfo.getName());
         Listing newListing = this.listingService.createPostListing(newObjectInfo, userId);
-        return new ResponseEntity<String>("Successfully added: " + newListing.getObject().getName(), header, HttpStatus.ACCEPTED);
+        ObjectCreationResponse rep = new ObjectCreationResponse(newListing.getObject().getObjectId(), newListing.getObject().getName(), "Successfully added!");
+        return new ResponseEntity<ObjectCreationResponse>(rep, header, HttpStatus.ACCEPTED);
         
     }
 
     @PostMapping("/newRequestListing")
-    public ResponseEntity<String> createNewRequestListing(@RequestBody RequestObjectCreationRequest newObjectInfo, @RequestParam Long userId){
+    public ResponseEntity<ObjectCreationResponse> createNewRequestListing(@RequestBody RequestObjectCreationRequest newObjectInfo, @AuthenticationPrincipal Long userId){
         HttpHeaders header = new HttpHeaders();
         header.add("New Listing", newObjectInfo.getName());
         Listing newListing = this.listingService.createRequestListing(newObjectInfo, userId);
-        return new ResponseEntity<String>("Successfully added: " + newListing.getObject().getName(), header, HttpStatus.ACCEPTED);
-        
+        ObjectCreationResponse rep = new ObjectCreationResponse(newListing.getObject().getObjectId(), newListing.getObject().getName(), "Successfully added!");
+        return new ResponseEntity<ObjectCreationResponse>(rep, header, HttpStatus.ACCEPTED);
     }
 
     @PatchMapping("/updateListing/{listingId}")
-    public ResponseEntity<String> updateListingStatus(@PathVariable Long listingId, @RequestParam Status status){
+    public ResponseEntity<String> updateListingStatus(@PathVariable Long listingId, @RequestParam Status status, @AuthenticationPrincipal Long userId){
         HttpHeaders header = new HttpHeaders();
         header.add("Updated Status: ", status.name());
-        this.listingService.updateStatus(listingId, status);
+        this.listingService.updateStatus(listingId, status, userId);
         return new ResponseEntity<String>("Sucessfully updated status to " + status.name(), header, HttpStatus.ACCEPTED);
 
     }
 
     @DeleteMapping("/deleteListing/{listingId}")
-    public ResponseEntity<String> deleteListing(@PathVariable Long listingId){
+    public ResponseEntity<String> deleteListing(@PathVariable Long listingId, @AuthenticationPrincipal Long userId){
     HttpHeaders header = new HttpHeaders();
     header.add("Deleted Listing: ", listingId.toString());
-    this.listingService.deleteByListingId(listingId);
+    this.listingService.deleteByListingId(listingId, userId);
     return new ResponseEntity<String>("Successfully deleted", header, HttpStatus.ACCEPTED);
     }
 }

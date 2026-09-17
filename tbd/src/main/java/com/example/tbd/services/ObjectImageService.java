@@ -3,7 +3,9 @@ package com.example.tbd.services;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -19,12 +21,18 @@ import jakarta.transaction.Transactional;
 @Transactional
 @Service
 public class ObjectImageService {
+
+    private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/png", "image/webp", "image/gif");
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".webp", ".gif");
+    private static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024;
+    private static final int MAX_FILES_PER_UPLOAD = 10;
+
     private ObjectService objectService;
     private ObjectImageDAO oImageDAO;
     private S3Service s3Service;
 
     @Autowired
-    public ObjectImageService(ObjectImageDAO oImageDAO, ObjectService objectDAO, S3Service s3Service){
+    public ObjectImageService(ObjectImageDAO oImageDAO, ObjectService objectService, S3Service s3Service){
         this.oImageDAO = oImageDAO;
         this.s3Service = s3Service;
         this.objectService = objectService;
@@ -36,17 +44,30 @@ public class ObjectImageService {
     }
 
 
-    public String addObject(Long objectId, List<MultipartFile> images){
+    public String addObject(Long objectId, List<MultipartFile> images, Long userId){
+        if(images == null || images.isEmpty()){
+            throw new RuntimeException("No images provided");
+        }
+        if(images.size() > MAX_FILES_PER_UPLOAD){
+            throw new RuntimeException("Cannot upload more than " + MAX_FILES_PER_UPLOAD + " images at once");
+        }
+        for(MultipartFile file : images){
+            validateImage(file);
+        }
         List<ObjectImage> objectImages = new ArrayList<>();
         Object linkedObject = this.objectService.findById(objectId);//Object for images to be associated with
+        if(!linkedObject.getUser().getUserId().equals(userId)){
+            throw new RuntimeException("Not authorized to add images to this listing");
+        }
+        int displayOrderOffset = this.oImageDAO.findImageByObjectId(objectId).size();
         for(int i = 0; i<images.size(); i++){
             try {//Create object image set it, then add to list, for batch save
                 ObjectImage newObjectImage = new ObjectImage();
                 newObjectImage.setObject(linkedObject);
-                newObjectImage.setDisplayOrder(i+1);
+                newObjectImage.setDisplayOrder(displayOrderOffset + i + 1);
                 newObjectImage.setImageUrl(this.s3Service.addObject(objectId, images.get(i)));
                 objectImages.add(newObjectImage);
-            } 
+            }
              catch (IOException e) {
                 e.printStackTrace();
             }
@@ -68,6 +89,27 @@ public class ObjectImageService {
         ObjectImage requestedImage = this.oImageDAO.findByImageId(imageId).orElseThrow(()-> new RuntimeException("No image found"));
 
         this.oImageDAO.deleteByImageId(imageId);
+    }
+
+    private void validateImage(MultipartFile file){
+        if(file == null || file.isEmpty()){
+            throw new RuntimeException("Uploaded file is empty");
+        }
+        if(file.getSize() > MAX_FILE_SIZE_BYTES){
+            throw new RuntimeException("Image exceeds maximum allowed size of 5MB");
+        }
+        String contentType = file.getContentType();
+        if(contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase(Locale.ROOT))){
+            throw new RuntimeException("Unsupported image type: " + contentType);
+        }
+        String filename = file.getOriginalFilename();
+        if(filename == null || filename.isBlank()){
+            throw new RuntimeException("Uploaded file is missing a filename");
+        }
+        String extension = this.s3Service.getExtension(filename).toLowerCase(Locale.ROOT);
+        if(!ALLOWED_EXTENSIONS.contains(extension)){
+            throw new RuntimeException("Unsupported image file extension: " + extension);
+        }
     }
 
 }

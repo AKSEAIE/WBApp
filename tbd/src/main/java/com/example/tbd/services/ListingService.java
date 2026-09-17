@@ -91,9 +91,12 @@ public class ListingService {
     }
 
 
-    public void updateStatus(Long listingId, Status status){
+    public void updateStatus(Long listingId, Status status, Long userId){
         Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
-        if(requestedListing.getStatus() != Status.INTERACTION_INACTIVE){
+        if(!requestedListing.getListingsUser().getUserId().equals(userId)){
+            throw new RuntimeException("Not authorized to update this listing");
+        }
+        if(requestedListing.getStatus() == Status.INTERACTION_INACTIVE){
             throw new RuntimeException("Cannot change status of interaction inactive listing");
         }
         requestedListing.setStatus(status);
@@ -101,12 +104,11 @@ public class ListingService {
     }
 
 
-     public void deleteByListingId(Long listingId){
-        if(this.listingDAO.existsByListingId(listingId)){
+     public void deleteByListingId(Long listingId, Long userId){
+        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
+        if(!requestedListing.getListingsUser().getUserId().equals(userId)){
+            throw new RuntimeException("Not authorized to delete this listing");
+        }
         this.listingDAO.deleteByListingId(listingId);
-        }
-        else{
-            throw new RuntimeException("Listing doesn't exist");
-        }
     }
 }
