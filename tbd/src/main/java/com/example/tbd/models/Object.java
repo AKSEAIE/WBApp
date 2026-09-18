@@ -51,10 +51,6 @@ public abstract class Object {
     @Column(length=200, nullable = false)
     private String location;
 
-    @Column(length=300, nullable=true)
-    private String image= "https://upload.wikimedia.org/wikipedia/commons/a/ab/BLANK.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original";
-
-
     @ManyToOne
     @JoinColumn(name="user_id")
     private User user;
@@ -122,14 +118,6 @@ public abstract class Object {
 
     public void setLocation(String location) {
         this.location = location;
-    }
-
-    public String getImage() {
-        return image;
-    }
-
-    public void setImage(String image) {
-        this.image = image;
     }
 
     public User getUser() {

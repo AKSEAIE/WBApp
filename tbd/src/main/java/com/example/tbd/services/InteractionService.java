@@ -1,5 +1,8 @@
 package com.example.tbd.services;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -33,7 +36,7 @@ public class InteractionService {
 
 
     public Interaction findInteractionById(Long interactionId){
-        Interaction requestedInteraction = this.interactionDAO.findByInteractionId(interactionId).orElseThrow(()->new RuntimeException("Interaction not found"));
+        Interaction requestedInteraction = this.interactionDAO.findByInteractionId(interactionId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND, "Interaction not found"));
         return requestedInteraction;
     }
 
@@ -41,11 +44,11 @@ public class InteractionService {
         Candidate requestedCandidate = this.candidateService.findByCandidateId(candidateId);
         
         if(requestedCandidate.getStatus() != CandidateStatus.ACCEPTED){
-            throw new RuntimeException("Candidate is not accepted by lister");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Candidate is not accepted by lister");
         }
 
         if(this.interactionDAO.findCandidateByCandidateId(requestedCandidate.getCandidateId()).isPresent()){
-            throw new RuntimeException("Candidate already has an interaction");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Candidate already has an interaction");
         }
 
         Interaction newInteraction = new Interaction();
@@ -57,13 +60,13 @@ public class InteractionService {
 
     public int confirm(Long interactionId, Long userId){
         int check = 0;
-        Interaction requestedInteraction = this.interactionDAO.findByInteractionId(interactionId).orElseThrow(()-> new RuntimeException("Interaction doesn't exist"));
+        Interaction requestedInteraction = this.interactionDAO.findByInteractionId(interactionId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Interaction doesn't exist"));
 
         boolean isInitiator = requestedInteraction.getCandidate().getInitiator().getUserId().equals(userId);
         boolean isOwner = requestedInteraction.getCandidate().getOwner().getUserId().equals(userId);
 
         if(!isInitiator && !isOwner){
-            throw new RuntimeException("Not authorized to confirm this interaction");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not authorized to confirm this interaction");
         }
 
         if(isInitiator){//Checks if the initiator is the one who confirmed

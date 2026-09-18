@@ -1,5 +1,8 @@
 package com.example.tbd.services;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +37,7 @@ public class CandidateService {
     }
 
     public Candidate findByCandidateId(Long candidateId){
-        Candidate requestedCandidate = this.candidateDAO.findByCandidateId(candidateId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
+        Candidate requestedCandidate = this.candidateDAO.findByCandidateId(candidateId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing doesn't exist"));
         return requestedCandidate;
     }
 
@@ -44,7 +47,7 @@ public class CandidateService {
 
     public List<CandidateResponse> findByName(Long listingId, String name){
         if(!Validation.fullNameValidation(name)){
-            throw new RuntimeException("Incorrect name format");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Incorrect name format");
         }
         return this.candidateMapper.ListEntityToResponse(this.candidateDAO.findByName(listingId, name));
     }
@@ -53,10 +56,10 @@ public class CandidateService {
         Listing requestedListing = this.listingService.findByListingId(listingId);
         User initiator = this.userService.findByUserId(initiatorId);
         if(initiator.getUserId().equals(requestedListing.getListingsUser().getUserId())){
-            throw new RuntimeException("Cannot express interest in your own listing");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot express interest in your own listing");
         }
         if(this.candidateDAO.findCandidateByListingIdAndUserId(listingId, initiatorId).isPresent()){
-            throw new RuntimeException("Already a candidate");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Already a candidate");
         }
 
         Candidate newCandidate = new Candidate();
@@ -68,9 +71,9 @@ public class CandidateService {
     }
 
     public void updateCandidateStatus(Long candidateId, CandidateStatus cStatus, Long ownerId){
-        Candidate requestedCandidate = this.candidateDAO.findByCandidateId(candidateId).orElseThrow(()-> new RuntimeException("Candidate not found"));
+        Candidate requestedCandidate = this.candidateDAO.findByCandidateId(candidateId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Candidate not found"));
         if(!requestedCandidate.getOwner().getUserId().equals(ownerId)){
-            throw new RuntimeException("Not authorized to update this candidate");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not authorized to update this candidate");
         }
         requestedCandidate.setStatus(cStatus);
         this.candidateDAO.save(requestedCandidate);

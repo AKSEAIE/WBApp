@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 public interface ObjectDAO extends JpaRepository<Object, Long>{
 
     @Query("SELECT o FROM Object o WHERE TYPE(o) = :objectType")
-    List<Object> findAll(@Param("objectType") String objectType);
+    List<Object> findAll(@Param("objectType") Class<? extends Object> objectType);
     
     Optional<Object> findByObjectId(Long objectId);
 

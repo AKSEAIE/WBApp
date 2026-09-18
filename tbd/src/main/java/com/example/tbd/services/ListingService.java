@@ -1,5 +1,8 @@
 package com.example.tbd.services;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -40,7 +43,7 @@ public class ListingService {
     }
 
     public DetailedListingResponse findListingById(Long listingId){
-        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
+        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing doesn't exist"));
         DetailedListingResponse response =  this.listingMapper.EntityToDetailedListDTO(requestedListing);        
         response.setImages(this.objectImageService.getImagesByObjectId(requestedListing.getObject().getObjectId()));
         return response;
@@ -49,24 +52,24 @@ public class ListingService {
     }
 
     public Listing findByListingId(Long listingId){
-        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
+        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing doesn't exist"));
         return requestedListing;
     }
 
       public List<SimpleListingResponse> findListingByName(String name, String objectType){
-        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByName(name, Validation.objectTypeValidation(objectType)));
+        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByName(name, Validation.objectTypeToClass(objectType)));
     }
 
     public List<SimpleListingResponse> findListingByCategory(Category category, String objectType){
-        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByCategory(category, Validation.objectTypeValidation(objectType)));
+        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByCategory(category, Validation.objectTypeToClass(objectType)));
     }
 
     public List<SimpleListingResponse> findListingByPriceRange(Double min, Double max, String objectType){
         if(!Validation.priceValidation(min, max)){
-            throw new RuntimeException("Invalid price range");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid price range");
         }
-        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByPriceRange(min, max, Validation.objectTypeValidation(objectType)));
-    } 
+        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByPriceRange(min, max, Validation.objectTypeToClass(objectType)));
+    }
 
     private void setter(Object assignedObject, Listing assignedListing){
         assignedListing.setStatus(Status.LIVE);
@@ -92,12 +95,12 @@ public class ListingService {
 
 
     public void updateStatus(Long listingId, Status status, Long userId){
-        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
+        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing doesn't exist"));
         if(!requestedListing.getListingsUser().getUserId().equals(userId)){
-            throw new RuntimeException("Not authorized to update this listing");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not authorized to update this listing");
         }
         if(requestedListing.getStatus() == Status.INTERACTION_INACTIVE){
-            throw new RuntimeException("Cannot change status of interaction inactive listing");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot change status of interaction inactive listing");
         }
         requestedListing.setStatus(status);
         this.listingDAO.save(requestedListing);
@@ -105,9 +108,9 @@ public class ListingService {
 
 
      public void deleteByListingId(Long listingId, Long userId){
-        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new RuntimeException("Listing doesn't exist"));
+        Listing requestedListing = this.listingDAO.findByListingId(listingId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing doesn't exist"));
         if(!requestedListing.getListingsUser().getUserId().equals(userId)){
-            throw new RuntimeException("Not authorized to delete this listing");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not authorized to delete this listing");
         }
         this.listingDAO.deleteByListingId(listingId);
     }

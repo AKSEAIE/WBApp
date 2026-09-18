@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -37,11 +38,22 @@ public class SecurityConfiguration {
     public SecurityFilterChain filterChain(HttpSecurity http)throws Exception{
         http.
         authorizeHttpRequests((auth)->auth.
+        requestMatchers("/error").permitAll().
+        requestMatchers(HttpMethod.GET,
+            "/listing/name",
+            "/listing/category",
+            "/listing/price",
+            "/listing/detailedListing/*",
+            "/reviews/*",
+            "/user/search/name/*"
+        ).permitAll().
         anyRequest().
         authenticated()).
         sessionManagement((session)-> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).
         oauth2Login((oauth)->oauth.
-        successHandler(this.authSuccess)).exceptionHandling((except)->except.authenticationEntryPoint((request, response, exception)->response.sendError(HttpServletResponse.SC_UNAUTHORIZED))).
+        successHandler(this.authSuccess)).exceptionHandling((except)->except.
+        authenticationEntryPoint((request, response, exception)->response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication required")).
+        accessDeniedHandler((request, response, exception)->response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied"))).
         addFilterBefore(this.jwtAuthFilter, UsernamePasswordAuthenticationFilter.class).
         cors((cors)->cors.configurationSource(corsScience())).csrf((csrf)->csrf.disable());
     

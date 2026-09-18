@@ -18,13 +18,11 @@ public interface ObjectMapper {
 
     @Mapping(target="user", ignore = true)
     @Mapping(target="images", ignore = true)
-    @Mapping(target="image", ignore=true)
     PostObject PostObjectCreationToObjectEntity(PostObjectCreationRequest newObjectRequest);
 
 
     @Mapping(target="user", ignore = true)
     @Mapping(target="images", ignore = true)
-    @Mapping(target="image", ignore = true)
     RequestObject RequestObjectCreationToObjectEntity(RequestObjectCreationRequest newObjectRequest);
 
 

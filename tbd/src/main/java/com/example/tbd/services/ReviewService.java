@@ -1,5 +1,8 @@
 package com.example.tbd.services;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +34,7 @@ public class ReviewService {
     }
 
     public Optional<Review> findByReviewId(Long reviewId){
-        Optional<Review> requestedReview = Optional.of(this.reviewDAO.findByReviewId(reviewId).orElseThrow(()-> new RuntimeException("Review does not exist")));
+        Optional<Review> requestedReview = Optional.of(this.reviewDAO.findByReviewId(reviewId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Review does not exist")));
         return requestedReview;
     }
 
@@ -41,15 +44,15 @@ public class ReviewService {
 
     public List<Review> findByStars(int min, int max){
         if(min < 0){
-            throw new RuntimeException("Minimum can't be below zero");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Minimum can't be below zero");
         }
 
         if (max > 5){
-            throw new RuntimeException("Maximum can't be greater than five");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Maximum can't be greater than five");
         }
 
         if(min > max){
-            throw new RuntimeException("Minimum can't be greater than the maximum");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Minimum can't be greater than the maximum");
         }
 
         return this.findByStars(min, max);
@@ -59,7 +62,7 @@ public class ReviewService {
     public Review createReview(Long interactionId, Long userId, CreateReviewRequest newReviewInfo){
         Interaction interaction = this.interactionService.findInteractionById(interactionId);
         if(!(interaction.isInitiatorConfirmed() && interaction.isOwnerConfirmed())){
-            throw new RuntimeException("Interaction must be successful for review to be made");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Interaction must be successful for review to be made");
         }
         User reviewer = this.userService.findByUserId(userId);
         User reviewee;
@@ -71,7 +74,7 @@ public class ReviewService {
             reviewee = interaction.getCandidate().getInitiator();//Otherwise, the reviewer must be the owner, and so the reviewee is the initiator
         }
         else{
-            throw new RuntimeException("Not authorized to review this interaction");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not authorized to review this interaction");
         }
 
         Review newReview = this.reviewMapper.ReviewRequestToEntity(newReviewInfo);

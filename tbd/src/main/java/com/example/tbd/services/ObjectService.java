@@ -1,5 +1,8 @@
 package com.example.tbd.services;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
 import com.example.tbd.RequestDTOS.Object.ObjectCreationRequest;
@@ -33,7 +36,7 @@ public class ObjectService {
     }
 
     public Object findById(Long objectId){
-        Object requestedObject = this.objectDAO.findByObjectId(objectId).orElseThrow(()->new RuntimeException("Object not found"));
+        Object requestedObject = this.objectDAO.findByObjectId(objectId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND, "Object not found"));
         return requestedObject;
     }
     
@@ -42,7 +45,6 @@ public class ObjectService {
             toBeSaved.setCategory(setterObject.getCategory());
             toBeSaved.setPrice(setterObject.getPrice());
             toBeSaved.setDescription(setterObject.getDescription());
-            // toBeSaved.setImage(setterObject.getImage());//may need to be changed
             toBeSaved.setLocation(setterObject.getLocation());
             toBeSaved.setQuantity(setterObject.getQuantity());
     }
@@ -50,7 +52,7 @@ public class ObjectService {
 
 
     public List<Object> findAllObjectsOfSpecificType(String objectType){
-       return this.objectDAO.findAll(Validation.objectTypeValidation(objectType));
+       return this.objectDAO.findAll(Validation.objectTypeToClass(objectType));
     }
 
     public void decrementQuantity(Object obj){
@@ -90,7 +92,7 @@ public class ObjectService {
     }
 
     public Object updateObject(Long updateObjectId, ObjectCreationRequest newObjectInfo){
-        Object updateObject = this.objectDAO.findByObjectId(updateObjectId).orElseThrow(()->new RuntimeException("Object does not exist"));
+        Object updateObject = this.objectDAO.findByObjectId(updateObjectId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND, "Object does not exist"));
         setter(updateObject, newObjectInfo);
 
         if(updateObject instanceof PostObject){
@@ -111,7 +113,7 @@ public class ObjectService {
         this.objectDAO.deleteByObjectId(objectId);
     }
     else{
-        throw new RuntimeException("Object doesn't exist");
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Object doesn't exist");
     }
 
 }

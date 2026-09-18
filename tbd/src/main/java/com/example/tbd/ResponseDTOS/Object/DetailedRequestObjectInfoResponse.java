@@ -10,8 +10,8 @@ import com.example.tbd.models.User;
 
 public class DetailedRequestObjectInfoResponse extends DetailedObjectInfoResponse{
 
-    public DetailedRequestObjectInfoResponse(Long objectId, String name, Double price, Category category, int quantity, String description, String location, String image, UserNameResponse user, List<ObjectImageResponse> images) {
-        super(objectId, name, price, category, quantity, description, location, image, user, images);
+    public DetailedRequestObjectInfoResponse(Long objectId, String name, Double price, Category category, int quantity, String description, String location, UserNameResponse user) {
+        super(objectId, name, price, category, quantity, description, location, user);
     }
     
 

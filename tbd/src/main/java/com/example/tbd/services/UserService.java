@@ -1,5 +1,8 @@
 package com.example.tbd.services;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,7 +41,7 @@ public class UserService {
     }
 
     public User findByUserId(Long id){
-        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
+        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND, "Id does not exist"));
         return requestedUser;
     }
 
@@ -51,15 +54,15 @@ public class UserService {
         User toBeSaved = new User();
 
         if(this.userDAO.existsByEmail(newUserInfo.getEmail())){
-            throw new RuntimeException("Email Already in Use");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email Already in Use");
         }
 
         if(!Validation.nameValidation(newUserInfo.getFirstName())){//Will check that name is only letters no spaces, or numbers or anything else
-            throw new RuntimeException("First Name is invalid format: Only letters");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "First Name is invalid format: Only letters");
         }
 
         if(!Validation.nameValidation((newUserInfo.getLastName()))){//Will check 
-            throw new RuntimeException("Last Name is invalid format: Only letters");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Last Name is invalid format: Only letters");
         }
 
         toBeSaved.setFirstName(newUserInfo.getFirstName());
@@ -73,7 +76,7 @@ public class UserService {
 
 
     public void updateUserInfo(Long id, UserUpdateRequest updUser){
-        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
+        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND, "Id does not exist"));
         requestedUser.setFirstName(updUser.getFirstName());
         requestedUser.setLastName(updUser.getLastName());
         requestedUser.setLocation(updUser.getLocation());
@@ -82,7 +85,7 @@ public class UserService {
     }
 
     public void deleteUserById(Long id){
-        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new RuntimeException("Id does not exist"));
+        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND, "Id does not exist"));
 
         this.userDAO.deleteByUserId(id);
 

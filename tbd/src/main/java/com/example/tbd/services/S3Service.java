@@ -14,6 +14,7 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.EncryptionTypeMismatchException;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
@@ -45,9 +46,9 @@ public class S3Service {
     }
 
     public String addObject(Long objectId, MultipartFile image) throws InvalidRequestException, TooManyPartsException, EncryptionTypeMismatchException, S3Exception, AwsServiceException, SdkClientException, IOException{
-        this.s3Client = S3Client.builder().endpointOverride(URI.create(endpoint)).credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(accessId, accessKey))).build();
+        this.s3Client = S3Client.builder().endpointOverride(URI.create(endpoint)).region(Region.of("auto")).credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(accessId, accessKey))).build();
         String key = "listing/" + objectId + "/" + UUID.randomUUID() + getExtension(image.getOriginalFilename());
-        PutObjectRequest request = PutObjectRequest.builder().bucket("wbapp-images").key(key).build();
+        PutObjectRequest request = PutObjectRequest.builder().bucket("wbapp-images").key(key).contentType(image.getContentType()).build();
         this.s3Client.putObject(request, RequestBody.fromInputStream(image.getInputStream(), image.getSize()));
         return key;
     }
@@ -58,8 +59,8 @@ public class S3Service {
     }
 
     public String retrieveObject(String keyName){
-        return cdn + keyName;
-        
+        return cdn + "/" + keyName;
+
     }
 
 
