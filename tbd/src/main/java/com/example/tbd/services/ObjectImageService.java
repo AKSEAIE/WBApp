@@ -5,7 +5,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -77,6 +79,21 @@ public class ObjectImageService {
         }
         this.oImageDAO.saveAll(objectImages);
         return "Images successfully added";
+    }
+
+    /**
+     * First image of each object, keyed by object id, as a CDN url. One query for the whole
+     * feed rather than one per listing.
+     */
+    public Map<Long, String> getFirstImageUrlByObjectIds(List<Long> objectIds){
+        Map<Long, String> firstImages = new HashMap<>();
+        if(objectIds.isEmpty()){
+            return firstImages;
+        }
+        for(ObjectImage image : this.oImageDAO.findImagesByObjectIds(objectIds)){
+            firstImages.putIfAbsent(image.getObject().getObjectId(), this.s3Service.retrieveObject(image.getImageUrl()));
+        }
+        return firstImages;
     }
 
     public List<ObjectImageResponse> getImagesByObjectId(Long objectId){

@@ -60,6 +60,13 @@ public class ListingRestController {
         return new ResponseEntity<List<SimpleListingResponse>>(this.listingService.findListingByPriceRange(minPrice, maxPrice,objectType), header, HttpStatus.ACCEPTED);
     }
 
+    @GetMapping("/mine")
+    public ResponseEntity<List<SimpleListingResponse>> getMyListings(@AuthenticationPrincipal Long userId){
+        HttpHeaders header = new HttpHeaders();
+        header.add("Listings For: ", userId.toString());
+        return new ResponseEntity<List<SimpleListingResponse>>(this.listingService.findListingsByUser(userId), header, HttpStatus.ACCEPTED);
+    }
+
     @GetMapping("/detailedListing/{listingId}")
     public ResponseEntity<DetailedListingResponse> getSelectedListing(@PathVariable Long listingId){
         HttpHeaders header = new HttpHeaders();

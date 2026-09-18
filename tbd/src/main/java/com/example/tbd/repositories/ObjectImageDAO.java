@@ -20,4 +20,8 @@ public interface ObjectImageDAO extends JpaRepository<ObjectImage, Long>{
     @Query("SELECT i FROM ObjectImage i WHERE i.imagesObject.objectId = :id")
     List<ObjectImage> findImageByObjectId(@Param("id") Long objectId);
 
+    // Batched so building a feed of thumbnails is one query rather than one per listing.
+    @Query("SELECT i FROM ObjectImage i WHERE i.imagesObject.objectId IN :ids ORDER BY i.displayOrder ASC")
+    List<ObjectImage> findImagesByObjectIds(@Param("ids") List<Long> objectIds);
+
 }

@@ -27,6 +27,9 @@ public interface ListingDAO extends JpaRepository<Listing, Long>{
     @Query("SELECT l FROM Listing l WHERE TYPE(l.object) = :objectType AND l.object.price BETWEEN :min AND :max")
     List<Listing> findByPriceRange(@Param("min") Double minPrice, @Param("max") Double maxPrice, @Param("objectType") Class<? extends Object> objectType);
 
+    @Query("SELECT l FROM Listing l WHERE l.listingsUser.userId = :userId ORDER BY l.dateCreated DESC")
+    List<Listing> findByUserId(@Param("userId") Long userId);
+
     void deleteByListingId(Long listingId);
 
     boolean existsByListingId(Long listingId);

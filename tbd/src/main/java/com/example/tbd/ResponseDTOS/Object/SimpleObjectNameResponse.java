@@ -7,6 +7,8 @@ public class SimpleObjectNameResponse {
     private String name;
     private Double price;
     private Category category;
+    /** First image by display order, CDN-prefixed. Null when the listing has no photos yet. */
+    private String imageUrl;
 
 
     public SimpleObjectNameResponse(Long objectId, String name, Double price, Category category){
@@ -33,6 +35,14 @@ public class SimpleObjectNameResponse {
     }
     public void setCategory(Category category) {
         this.category = category;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public Long getObjectId() {

@@ -5,6 +5,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -57,18 +58,44 @@ public class ListingService {
     }
 
       public List<SimpleListingResponse> findListingByName(String name, String objectType){
-        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByName(name, Validation.objectTypeToClass(objectType)));
+        return decorate(this.listingDAO.findByName(name, Validation.objectTypeToClass(objectType)));
     }
 
     public List<SimpleListingResponse> findListingByCategory(Category category, String objectType){
-        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByCategory(category, Validation.objectTypeToClass(objectType)));
+        return decorate(this.listingDAO.findByCategory(category, Validation.objectTypeToClass(objectType)));
     }
 
     public List<SimpleListingResponse> findListingByPriceRange(Double min, Double max, String objectType){
         if(!Validation.priceValidation(min, max)){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid price range");
         }
-        return this.listingMapper.ListEntityToListDTO(this.listingDAO.findByPriceRange(min, max, Validation.objectTypeToClass(objectType)));
+        return decorate(this.listingDAO.findByPriceRange(min, max, Validation.objectTypeToClass(objectType)));
+    }
+
+    public List<SimpleListingResponse> findListingsByUser(Long userId){
+        return decorate(this.listingDAO.findByUserId(userId));
+    }
+
+    /**
+     * Adds what the mapper cannot reach on its own: a thumbnail, which needs the CDN prefix,
+     * plus the listing's type and status so a caller can group and label without a second call.
+     */
+    private List<SimpleListingResponse> decorate(List<Listing> listings){
+        List<SimpleListingResponse> responses = this.listingMapper.ListEntityToListDTO(listings);
+
+        List<Long> objectIds = listings.stream().map(listing -> listing.getObject().getObjectId()).toList();
+        Map<Long, String> thumbnails = this.objectImageService.getFirstImageUrlByObjectIds(objectIds);
+
+        for(int i = 0; i < listings.size(); i++){
+            Listing listing = listings.get(i);
+            SimpleListingResponse response = responses.get(i);
+            response.setStatus(listing.getStatus());
+            response.setObjectType(listing instanceof PostListing ? "SALE" : "REQUEST");
+            if(response.getObjectInfo() != null){
+                response.getObjectInfo().setImageUrl(thumbnails.get(listing.getObject().getObjectId()));
+            }
+        }
+        return responses;
     }
 
     private void setter(Object assignedObject, Listing assignedListing){
