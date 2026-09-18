@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.tbd.RequestDTOS.User.UserCreationRequest;
 import com.example.tbd.RequestDTOS.User.UserUpdateRequest;
 import com.example.tbd.ResponseDTOS.User.UserNameResponse;
+import com.example.tbd.ResponseDTOS.User.UserProfileResponse;
 import com.example.tbd.mappers.UserMapper;
 import com.example.tbd.models.User;
 import com.example.tbd.repositories.UserDAO;
@@ -43,6 +44,10 @@ public class UserService {
     public User findByUserId(Long id){
         User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND, "Id does not exist"));
         return requestedUser;
+    }
+
+    public UserProfileResponse findProfileByUserId(Long id){
+        return this.userMapper.UserEntityToProfileResponse(findByUserId(id));
     }
 
     public User saveNewUserOrGetExistingUser(UserCreationRequest newUserInfo){

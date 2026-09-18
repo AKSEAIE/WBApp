@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.tbd.RequestDTOS.User.UserUpdateRequest;
 import com.example.tbd.ResponseDTOS.User.UserNameResponse;
+import com.example.tbd.ResponseDTOS.User.UserProfileResponse;
 import com.example.tbd.mappers.UserMapper;
 import com.example.tbd.services.UserService;
 
@@ -26,6 +27,13 @@ public class UserRestController {
     @Autowired
     public UserRestController(UserService userService, UserMapper userMapper){
         this.userService = userService;
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileResponse> getCurrentUser(@AuthenticationPrincipal Long authenticatedUserId){
+        HttpHeaders header = new HttpHeaders();
+        header.add("User", authenticatedUserId.toString());
+        return new ResponseEntity<UserProfileResponse>(this.userService.findProfileByUserId(authenticatedUserId), header, HttpStatus.ACCEPTED);
     }
 
     @GetMapping("/search/name/{name}")

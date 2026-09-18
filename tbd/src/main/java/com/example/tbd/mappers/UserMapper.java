@@ -7,6 +7,7 @@ import org.mapstruct.Mapping;
 import com.example.tbd.RequestDTOS.User.UserCreationRequest;
 import com.example.tbd.RequestDTOS.User.UserUpdateRequest;
 import com.example.tbd.ResponseDTOS.User.UserNameResponse;
+import com.example.tbd.ResponseDTOS.User.UserProfileResponse;
 import com.example.tbd.models.User;
 
 @Mapper(componentModel = "spring")
@@ -17,6 +18,8 @@ public interface UserMapper {
     User UserCreationRequestToUserEntity(UserCreationRequest newUserRequest);
 
     List<UserNameResponse> UserEntitiesToUserNameResponse(List<User> userList);
+
+    UserProfileResponse UserEntityToProfileResponse(User user);
 
     @Mapping(target="email", ignore = true)
     @Mapping(target="refreshToken", ignore=true)
