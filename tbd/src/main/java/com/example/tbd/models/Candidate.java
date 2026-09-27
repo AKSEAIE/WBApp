@@ -2,8 +2,10 @@ package com.example.tbd.models;
 
 import com.example.tbd.enums.CandidateStatus;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -15,7 +17,9 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name="candidates", uniqueConstraints = {@UniqueConstraint(columnNames ={"candidate_listing", "initiator"})})
+// Constraint names the actual columns; it previously named the field names, so the table
+// could never be created from the entities and one person could queue twice on a listing.
+@Table(name="candidates", uniqueConstraints = {@UniqueConstraint(columnNames ={"listing_id", "initiator_id"})})
 public class Candidate {
 
     @Id
@@ -38,7 +42,23 @@ public class Candidate {
     @JoinColumn(name="listing_owner_id")
     private User owner;
 
+    /**
+     * Inverse side only — Conversation owns candidate_id, so this adds no column. It exists so a
+     * deleted candidate takes its thread with it; Interaction's unidirectional mapping is why
+     * deleting a user currently orphans interaction rows.
+     */
+    @OneToOne(mappedBy="candidate", cascade=CascadeType.ALL, orphanRemoval=true)
+    private Conversation conversation;
+
     public Candidate(){};
+
+    public Conversation getConversation() {
+        return conversation;
+    }
+
+    public void setConversation(Conversation conversation) {
+        this.conversation = conversation;
+    }
 
     public Long getCandidateId() {
         return candidateId;

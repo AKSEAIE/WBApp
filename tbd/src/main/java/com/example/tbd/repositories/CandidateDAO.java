@@ -22,7 +22,12 @@ public interface CandidateDAO extends JpaRepository<Candidate, Long>{
     @Query("UPDATE Candidate c SET c.status = com.example.tbd.enums.CandidateStatus.DISMISSED WHERE c.candidateListing.listingId = :listingId AND c.status =com.example.tbd.enums.CandidateStatus.PENDING")
     int updateAllStatusToDismissedByListingId(@Param("listingId")Long listingId);
 
-    @Query("SELECT c FROM Candidate c WHERE c.candidateListing.listingId = :listingId AND c.candidateListing.listingsUser.userId = :initiator")
+    /**
+     * The initiator's own candidacy on a listing. This filtered on the listing's OWNER until now,
+     * so it matched nobody and the duplicate guard in CandidateService never fired - a buyer could
+     * queue on the same listing repeatedly.
+     */
+    @Query("SELECT c FROM Candidate c WHERE c.candidateListing.listingId = :listingId AND c.initiator.userId = :initiator")
     Optional<Candidate> findCandidateByListingIdAndUserId(@Param("listingId")Long listingId , @Param("initiator")Long userId);
 
 

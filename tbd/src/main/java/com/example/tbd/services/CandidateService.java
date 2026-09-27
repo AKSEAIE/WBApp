@@ -37,8 +37,14 @@ public class CandidateService {
     }
 
     public Candidate findByCandidateId(Long candidateId){
-        Candidate requestedCandidate = this.candidateDAO.findByCandidateId(candidateId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing doesn't exist"));
+        Candidate requestedCandidate = this.candidateDAO.findByCandidateId(candidateId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Candidate not found"));
         return requestedCandidate;
+    }
+
+    /** The candidacy this user holds on this listing, if any. */
+    public Candidate findByListingAndInitiator(Long listingId, Long initiatorId){
+        return this.candidateDAO.findCandidateByListingIdAndUserId(listingId, initiatorId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "You are not a candidate on this listing"));
     }
 
     public List<CandidateResponse> findCandidatesByListingId(Long listingId){

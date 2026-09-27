@@ -3,6 +3,7 @@ package com.example.tbd.services;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,6 +81,9 @@ public class ReviewService {
         Review newReview = this.reviewMapper.ReviewRequestToEntity(newReviewInfo);
         newReview.setReviewerUser(reviewer);
         newReview.setRevieweeUser(reviewee);
+        // The mapper ignores both of these, and dateCreated is NOT NULL, so a review could never save.
+        newReview.setInteraction(interaction);
+        newReview.setDateCreated(LocalDateTime.now());
        return this.reviewDAO.save(newReview);
     }
 }
