@@ -14,6 +14,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -27,11 +28,16 @@ public class SecurityConfiguration {
     
     private JwtAuthFilter jwtAuthFilter;
     private AuthSuccess authSuccess;
+    private FrontendOriginFilter frontendOriginFilter;
+    private FrontendOrigins frontendOrigins;
 
     @Autowired
-    public SecurityConfiguration(JwtAuthFilter jwtAuthFilter, AuthSuccess authSuccess){
+    public SecurityConfiguration(JwtAuthFilter jwtAuthFilter, AuthSuccess authSuccess,
+            FrontendOriginFilter frontendOriginFilter, FrontendOrigins frontendOrigins){
         this.jwtAuthFilter = jwtAuthFilter;
         this.authSuccess = authSuccess;
+        this.frontendOriginFilter = frontendOriginFilter;
+        this.frontendOrigins = frontendOrigins;
     }
 
     @Bean
@@ -55,6 +61,7 @@ public class SecurityConfiguration {
         authenticationEntryPoint((request, response, exception)->response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication required")).
         accessDeniedHandler((request, response, exception)->response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied"))).
         addFilterBefore(this.jwtAuthFilter, UsernamePasswordAuthenticationFilter.class).
+        addFilterBefore(this.frontendOriginFilter, OAuth2AuthorizationRequestRedirectFilter.class).
         cors((cors)->cors.configurationSource(corsScience())).csrf((csrf)->csrf.disable());
     
         return http.build();
@@ -64,7 +71,9 @@ public class SecurityConfiguration {
     // @Order(Ordered.HIGHEST_PRECEDENCE)
     public UrlBasedCorsConfigurationSource corsScience(){
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(Arrays.asList("http://localhost:5173"));
+        // Same list the post-login redirect is vetted against, so a second frontend instance
+        // needs one property entry rather than a change in two places that can drift apart.
+        config.setAllowedOrigins(this.frontendOrigins.all());
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PATCH", "DELETE", "PUT"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
         config.setAllowCredentials(true);
