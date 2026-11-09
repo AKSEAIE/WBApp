@@ -1,5 +1,6 @@
 package com.example.tbd.repositories;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,6 +16,13 @@ public interface InteractionDAO extends JpaRepository<Interaction, Long> {
 
     @Query("SELECT i FROM Interaction i WHERE i.candidate.initiator.userId =:id ")
     Optional<Interaction> findCandidateByCandidateId(@Param("id") Long candidateId);
-    
+
+    /**
+     * Erasure. Returns entities rather than running a bulk delete on purpose: a bulk @Modifying
+     * delete bypasses the persistence context, leaving Hibernate holding an Interaction that still
+     * points at a Candidate deleted moments later, which fails the flush.
+     */
+    @Query("SELECT i FROM Interaction i WHERE i.candidate.candidateId IN :candidateIds")
+    List<Interaction> findByCandidateIds(@Param("candidateIds") List<Long> candidateIds);
 
 }

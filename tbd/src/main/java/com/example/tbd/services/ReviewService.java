@@ -7,9 +7,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.example.tbd.RequestDTOS.Review.CreateReviewRequest;
+import com.example.tbd.ResponseDTOS.PageResponse;
 import com.example.tbd.ResponseDTOS.Review.ReviewResponse;
 import com.example.tbd.mappers.ReviewMapper;
 import com.example.tbd.models.Interaction;
@@ -39,8 +41,9 @@ public class ReviewService {
         return requestedReview;
     }
 
-    public List<ReviewResponse> findReviewsByUser(Long userId){
-        return this.reviewMapper.ListEntityToListReviewResponse(this.reviewDAO.findByRevieweeUser_UserId(userId));
+    public PageResponse<ReviewResponse> findReviewsByUser(Long userId, Pageable pageable){
+        return PageResponse.of(this.reviewDAO.findByRevieweeUser_UserId(userId, pageable),
+                this.reviewMapper::ListEntityToListReviewResponse);
     }
 
     public List<Review> findByStars(int min, int max){
@@ -56,8 +59,8 @@ public class ReviewService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Minimum can't be greater than the maximum");
         }
 
-        return this.findByStars(min, max);
-        
+        // Called itself here rather than the DAO, so any call was an immediate StackOverflowError.
+        return this.reviewDAO.findByStarsBetween(min, max);
     }
 
     public Review createReview(Long interactionId, Long userId, CreateReviewRequest newReviewInfo){

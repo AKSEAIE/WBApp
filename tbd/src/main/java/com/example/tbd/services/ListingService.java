@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.example.tbd.ResponseDTOS.PageResponse;
 import com.example.tbd.RequestDTOS.Object.PostObjectCreationRequest;
 import com.example.tbd.RequestDTOS.Object.RequestObjectCreationRequest;
 import com.example.tbd.ResponseDTOS.Listing.DetailedListingResponse;
@@ -57,23 +59,28 @@ public class ListingService {
         return requestedListing;
     }
 
-      public List<SimpleListingResponse> findListingByName(String name, String objectType){
-        return decorate(this.listingDAO.findByName(name, Validation.objectTypeToClass(objectType)));
+      public PageResponse<SimpleListingResponse> findListingByName(String name, String objectType, Pageable pageable){
+        return PageResponse.of(this.listingDAO.findByName(name, Validation.objectTypeToClass(objectType), pageable), this::decorate);
     }
 
-    public List<SimpleListingResponse> findListingByCategory(Category category, String objectType){
-        return decorate(this.listingDAO.findByCategory(category, Validation.objectTypeToClass(objectType)));
+    public PageResponse<SimpleListingResponse> findListingByCategory(Category category, String objectType, Pageable pageable){
+        return PageResponse.of(this.listingDAO.findByCategory(category, Validation.objectTypeToClass(objectType), pageable), this::decorate);
     }
 
-    public List<SimpleListingResponse> findListingByPriceRange(Double min, Double max, String objectType){
+    public PageResponse<SimpleListingResponse> findListingByPriceRange(Double min, Double max, String objectType, Pageable pageable){
         if(!Validation.priceValidation(min, max)){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid price range");
         }
-        return decorate(this.listingDAO.findByPriceRange(min, max, Validation.objectTypeToClass(objectType)));
+        return PageResponse.of(this.listingDAO.findByPriceRange(min, max, Validation.objectTypeToClass(objectType), pageable), this::decorate);
     }
 
-    public List<SimpleListingResponse> findListingsByUser(Long userId){
-        return decorate(this.listingDAO.findByUserId(userId));
+    public PageResponse<SimpleListingResponse> findListingsByUser(Long userId, Pageable pageable){
+        return PageResponse.of(this.listingDAO.findByUserId(userId, pageable), this::decorate);
+    }
+
+    /** Every listing a user owns. Deletion only - no request path reaches this unpaged. */
+    public List<Listing> findAllListingsOwnedBy(Long userId){
+        return this.listingDAO.findAllByUserId(userId);
     }
 
     /**

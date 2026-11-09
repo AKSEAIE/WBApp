@@ -12,10 +12,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.tbd.RequestDTOS.Review.CreateReviewRequest;
+import com.example.tbd.ResponseDTOS.PageResponse;
 import com.example.tbd.ResponseDTOS.Review.ReviewResponse;
+import com.example.tbd.utilities.PageRequests;
 import com.example.tbd.models.Review;
 import com.example.tbd.services.ReviewService;
 
@@ -38,10 +41,12 @@ public class ReviewRestController {
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<List<ReviewResponse>> getReviewsByUser(@PathVariable Long userId){
+    public ResponseEntity<PageResponse<ReviewResponse>> getReviewsByUser(@PathVariable Long userId,
+            @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size){
         HttpHeaders header = new HttpHeaders();
         header.add("User: ", userId.toString());
-        return new ResponseEntity<List<ReviewResponse>>(this.reviewService.findReviewsByUser(userId), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<PageResponse<ReviewResponse>>(
+                this.reviewService.findReviewsByUser(userId, PageRequests.of(page, size)), header, HttpStatus.ACCEPTED);
     }
 
 }

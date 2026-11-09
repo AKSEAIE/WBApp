@@ -27,20 +27,28 @@ import jakarta.transaction.Transactional;
 @Service
 public class ObjectImageService {
 
-    private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/png", "image/webp", "image/gif");
-    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".webp", ".gif");
+    /**
+     * JPEG and PNG only, because those are the formats the sanitizer can decode and therefore the
+     * only ones whose metadata can be guaranteed stripped. WebP carries EXIF too but ImageIO has
+     * no reader for it, and allowing a format that cannot be cleaned is a hole, not a feature.
+     */
+    private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/png");
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".jpg", ".jpeg", ".png");
     private static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024;
     private static final int MAX_FILES_PER_UPLOAD = 10;
 
     private ObjectService objectService;
     private ObjectImageDAO oImageDAO;
     private S3Service s3Service;
+    private ImageSanitizer imageSanitizer;
 
     @Autowired
-    public ObjectImageService(ObjectImageDAO oImageDAO, ObjectService objectService, S3Service s3Service){
+    public ObjectImageService(ObjectImageDAO oImageDAO, ObjectService objectService, S3Service s3Service,
+            ImageSanitizer imageSanitizer){
         this.oImageDAO = oImageDAO;
         this.s3Service = s3Service;
         this.objectService = objectService;
+        this.imageSanitizer = imageSanitizer;
     }
 
 
@@ -67,10 +75,13 @@ public class ObjectImageService {
         int displayOrderOffset = this.oImageDAO.findImageByObjectId(objectId).size();
         for(int i = 0; i<images.size(); i++){
             try {//Create object image set it, then add to list, for batch save
+                // Re-encoded before it leaves the server, so nothing with EXIF reaches the CDN.
+                byte[] cleaned = this.imageSanitizer.sanitize(images.get(i));
+
                 ObjectImage newObjectImage = new ObjectImage();
                 newObjectImage.setObject(linkedObject);
                 newObjectImage.setDisplayOrder(displayOrderOffset + i + 1);
-                newObjectImage.setImageUrl(this.s3Service.addObject(objectId, images.get(i)));
+                newObjectImage.setImageUrl(this.s3Service.addObject(objectId, cleaned));
                 objectImages.add(newObjectImage);
             }
              catch (IOException e) {

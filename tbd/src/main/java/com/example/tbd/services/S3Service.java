@@ -45,12 +45,23 @@ public class S3Service {
         this.s3Client = s3Client;
     }
 
-    public String addObject(Long objectId, MultipartFile image) throws InvalidRequestException, TooManyPartsException, EncryptionTypeMismatchException, S3Exception, AwsServiceException, SdkClientException, IOException{
+    /**
+     * Takes already-sanitized bytes rather than the raw upload, so there is no path that puts an
+     * untouched file into the bucket - the only way to call this is with cleaned pixels.
+     */
+    public String addObject(Long objectId, byte[] image) throws InvalidRequestException, TooManyPartsException, EncryptionTypeMismatchException, S3Exception, AwsServiceException, SdkClientException, IOException{
         this.s3Client = S3Client.builder().endpointOverride(URI.create(endpoint)).region(Region.of("auto")).credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(accessId, accessKey))).build();
-        String key = "listing/" + objectId + "/" + UUID.randomUUID() + getExtension(image.getOriginalFilename());
-        PutObjectRequest request = PutObjectRequest.builder().bucket("wbapp-images").key(key).contentType(image.getContentType()).build();
-        this.s3Client.putObject(request, RequestBody.fromInputStream(image.getInputStream(), image.getSize()));
+        String key = "listing/" + objectId + "/" + UUID.randomUUID() + ImageSanitizer.OUTPUT_EXTENSION;
+        PutObjectRequest request = PutObjectRequest.builder().bucket("wbapp-images").key(key).contentType(ImageSanitizer.OUTPUT_CONTENT_TYPE).build();
+        this.s3Client.putObject(request, RequestBody.fromBytes(image));
         return key;
+    }
+
+    /** Erasure: a deleted user's photos have to leave the bucket, not just the database. */
+    public void deleteObject(String keyName){
+        this.s3Client = S3Client.builder().endpointOverride(URI.create(endpoint)).region(Region.of("auto")).credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(accessId, accessKey))).build();
+        this.s3Client.deleteObject(software.amazon.awssdk.services.s3.model.DeleteObjectRequest.builder()
+                .bucket("wbapp-images").key(keyName).build());
     }
 
     public String getExtension(String url){

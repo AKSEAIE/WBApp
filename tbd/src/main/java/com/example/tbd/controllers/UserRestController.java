@@ -17,6 +17,7 @@ import com.example.tbd.RequestDTOS.User.UserUpdateRequest;
 import com.example.tbd.ResponseDTOS.User.UserNameResponse;
 import com.example.tbd.ResponseDTOS.User.UserProfileResponse;
 import com.example.tbd.mappers.UserMapper;
+import com.example.tbd.services.AccountErasureService;
 import com.example.tbd.services.UserService;
 
 @RestController
@@ -24,9 +25,12 @@ import com.example.tbd.services.UserService;
 public class UserRestController {
     private UserService userService;
 
+    private AccountErasureService accountErasureService;
+
     @Autowired
-    public UserRestController(UserService userService, UserMapper userMapper){
+    public UserRestController(UserService userService, UserMapper userMapper, AccountErasureService accountErasureService){
         this.userService = userService;
+        this.accountErasureService = accountErasureService;
     }
 
     @GetMapping("/me")
@@ -61,7 +65,7 @@ public class UserRestController {
         }
         HttpHeaders header = new HttpHeaders();
         header.add("User Deleted", "Deleted");
-        this.userService.deleteUserById(userId);
+        this.accountErasureService.erase(userId);
         return new ResponseEntity<String>("Successfully deleted user", header, HttpStatus.ACCEPTED);
     }
 }

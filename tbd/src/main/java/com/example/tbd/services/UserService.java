@@ -89,11 +89,13 @@ public class UserService {
         this.userDAO.save(requestedUser);
     }
 
+    /**
+     * Deletion lives in AccountErasureService: a bare row delete here could never work, because
+     * messages, reviews and candidacies all hold foreign keys to the user. Kept as a pointer so
+     * the next person looking for it in the obvious place finds where it went.
+     */
     public void deleteUserById(Long id){
-        User requestedUser = this.userDAO.findByUserId(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND, "Id does not exist"));
-
-        this.userDAO.deleteByUserId(id);
-
+        throw new UnsupportedOperationException("Use AccountErasureService.erase(userId)");
     }
 
 

@@ -30,14 +30,17 @@ public class SecurityConfiguration {
     private AuthSuccess authSuccess;
     private FrontendOriginFilter frontendOriginFilter;
     private FrontendOrigins frontendOrigins;
+    private RateLimitFilter rateLimitFilter;
 
     @Autowired
     public SecurityConfiguration(JwtAuthFilter jwtAuthFilter, AuthSuccess authSuccess,
-            FrontendOriginFilter frontendOriginFilter, FrontendOrigins frontendOrigins){
+            FrontendOriginFilter frontendOriginFilter, FrontendOrigins frontendOrigins,
+            RateLimitFilter rateLimitFilter){
         this.jwtAuthFilter = jwtAuthFilter;
         this.authSuccess = authSuccess;
         this.frontendOriginFilter = frontendOriginFilter;
         this.frontendOrigins = frontendOrigins;
+        this.rateLimitFilter = rateLimitFilter;
     }
 
     @Bean
@@ -61,6 +64,9 @@ public class SecurityConfiguration {
         authenticationEntryPoint((request, response, exception)->response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication required")).
         accessDeniedHandler((request, response, exception)->response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied"))).
         addFilterBefore(this.jwtAuthFilter, UsernamePasswordAuthenticationFilter.class).
+        // After the JWT filter on purpose, so a signed-in caller is keyed by user id rather than
+        // sharing one address-wide bucket with everyone else behind the same NAT.
+        addFilterAfter(this.rateLimitFilter, JwtAuthFilter.class).
         addFilterBefore(this.frontendOriginFilter, OAuth2AuthorizationRequestRedirectFilter.class).
         cors((cors)->cors.configurationSource(corsScience())).csrf((csrf)->csrf.disable());
     

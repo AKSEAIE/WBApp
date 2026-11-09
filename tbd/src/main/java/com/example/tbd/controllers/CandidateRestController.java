@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.tbd.ResponseDTOS.Candidate.CandidateResponse;
+import com.example.tbd.ResponseDTOS.PageResponse;
+import com.example.tbd.utilities.PageRequests;
 import com.example.tbd.enums.CandidateStatus;
 import com.example.tbd.models.Candidate;
 import com.example.tbd.services.CandidateInteractionService;
@@ -33,17 +35,21 @@ public class CandidateRestController {
     }
 
     @GetMapping("")
-    public ResponseEntity<List<CandidateResponse>> getCandidatesByListing(@PathVariable Long listingId){
+    public ResponseEntity<PageResponse<CandidateResponse>> getCandidatesByListing(@PathVariable Long listingId,
+            @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size){
         HttpHeaders header = new HttpHeaders();
         header.add("Requested Listing: ", listingId.toString());
-        return new ResponseEntity<List<CandidateResponse>>(this.candidateService.findCandidatesByListingId(listingId), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<PageResponse<CandidateResponse>>(
+                this.candidateService.findCandidatesByListingId(listingId, PageRequests.of(page, size)), header, HttpStatus.ACCEPTED);
     }
 
     @GetMapping("/specificUser")
-    public ResponseEntity<List<CandidateResponse>> getCandidatesByName(@PathVariable Long listingId, @RequestParam String name){
+    public ResponseEntity<PageResponse<CandidateResponse>> getCandidatesByName(@PathVariable Long listingId, @RequestParam String name,
+            @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size){
         HttpHeaders header = new HttpHeaders();
         header.add("Requested Listing: ", listingId.toString());
-        return new ResponseEntity<List<CandidateResponse>>(this.candidateService.findByName(listingId, name), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<PageResponse<CandidateResponse>>(
+                this.candidateService.findByName(listingId, name, PageRequests.of(page, size)), header, HttpStatus.ACCEPTED);
     }
 
     @PostMapping("/createCandidate")

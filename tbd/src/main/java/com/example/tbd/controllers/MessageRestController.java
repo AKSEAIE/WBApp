@@ -13,8 +13,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.tbd.ResponseDTOS.PageResponse;
+import com.example.tbd.utilities.PageRequests;
 import com.example.tbd.RequestDTOS.Message.SendMessageRequest;
 import com.example.tbd.ResponseDTOS.Message.CandidacyResponse;
 import com.example.tbd.ResponseDTOS.Message.ConversationSummaryResponse;
@@ -33,11 +36,12 @@ public class MessageRestController {
     }
 
     @GetMapping("")
-    public ResponseEntity<List<ConversationSummaryResponse>> getMyConversations(@AuthenticationPrincipal Long userId){
+    public ResponseEntity<PageResponse<ConversationSummaryResponse>> getMyConversations(@AuthenticationPrincipal Long userId,
+            @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size){
         HttpHeaders header = new HttpHeaders();
         header.add("Conversations For: ", userId.toString());
-        return new ResponseEntity<List<ConversationSummaryResponse>>(
-                this.conversationService.findConversationsByParticipant(userId), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<PageResponse<ConversationSummaryResponse>>(
+                this.conversationService.findConversationsByParticipant(userId, PageRequests.of(page, size)), header, HttpStatus.ACCEPTED);
     }
 
     /** What the listing page needs to show a "Message the seller" control, or hide it. */
@@ -51,12 +55,13 @@ public class MessageRestController {
     }
 
     @GetMapping("/{conversationId}/messages")
-    public ResponseEntity<List<MessageResponse>> getMessages(@PathVariable Long conversationId,
-            @AuthenticationPrincipal Long userId){
+    public ResponseEntity<PageResponse<MessageResponse>> getMessages(@PathVariable Long conversationId,
+            @AuthenticationPrincipal Long userId,
+            @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size){
         HttpHeaders header = new HttpHeaders();
         header.add("Conversation: ", conversationId.toString());
-        return new ResponseEntity<List<MessageResponse>>(
-                this.conversationService.findMessages(conversationId, userId), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<PageResponse<MessageResponse>>(
+                this.conversationService.findMessages(conversationId, userId, PageRequests.of(page, size)), header, HttpStatus.ACCEPTED);
     }
 
     /** Opens the thread on first use, which is why this hangs off the candidate rather than a conversation id. */

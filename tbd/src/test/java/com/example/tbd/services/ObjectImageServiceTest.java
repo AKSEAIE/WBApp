@@ -35,6 +35,8 @@ class ObjectImageServiceTest {
     private ObjectService objectService;
     @Mock
     private S3Service s3Service;
+    @Mock
+    private ImageSanitizer imageSanitizer;
 
     private ObjectImageService objectImageService;
 
@@ -43,7 +45,8 @@ class ObjectImageServiceTest {
 
     @BeforeEach
     void setUp() {
-        objectImageService = new ObjectImageService(oImageDAO, objectService, s3Service);
+        objectImageService = new ObjectImageService(oImageDAO, objectService, s3Service, imageSanitizer);
+        lenient().when(imageSanitizer.sanitize(any())).thenReturn(new byte[]{1, 2, 3});
 
         owner = new User();
         ReflectionTestUtils.setField(owner, "userId", 1L);

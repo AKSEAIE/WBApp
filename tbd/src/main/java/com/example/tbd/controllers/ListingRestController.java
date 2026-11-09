@@ -20,6 +20,8 @@ import com.example.tbd.RequestDTOS.Object.RequestObjectCreationRequest;
 import com.example.tbd.ResponseDTOS.Listing.DetailedListingResponse;
 import com.example.tbd.ResponseDTOS.Listing.SimpleListingResponse;
 import com.example.tbd.ResponseDTOS.Object.ObjectCreationResponse;
+import com.example.tbd.ResponseDTOS.PageResponse;
+import com.example.tbd.utilities.PageRequests;
 import com.example.tbd.enums.Category;
 import com.example.tbd.enums.Status;
 import com.example.tbd.models.Listing;
@@ -37,32 +39,41 @@ public class ListingRestController {
     }
 
     @GetMapping("/name")
-    public ResponseEntity<List<SimpleListingResponse>> getListingByName(@RequestParam String listingName, @RequestParam String objectType){
+    public ResponseEntity<PageResponse<SimpleListingResponse>> getListingByName(@RequestParam String listingName,
+            @RequestParam String objectType, @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size){
         HttpHeaders header = new HttpHeaders();
         header.add("Listing Item: ", listingName);
-        return new ResponseEntity<List<SimpleListingResponse>>(this.listingService.findListingByName(listingName, objectType), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<PageResponse<SimpleListingResponse>>(
+                this.listingService.findListingByName(listingName, objectType, PageRequests.of(page, size)), header, HttpStatus.ACCEPTED);
     }
 
     @GetMapping("/category")
-    public ResponseEntity<List<SimpleListingResponse>> getListingByCategory(@RequestParam Category category, @RequestParam String objectType){
+    public ResponseEntity<PageResponse<SimpleListingResponse>> getListingByCategory(@RequestParam Category category,
+            @RequestParam String objectType, @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size){
         HttpHeaders header = new HttpHeaders();
         header.add("Listing Item: ", category.name());
-        return new ResponseEntity<List<SimpleListingResponse>>(this.listingService.findListingByCategory(category, objectType), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<PageResponse<SimpleListingResponse>>(
+                this.listingService.findListingByCategory(category, objectType, PageRequests.of(page, size)), header, HttpStatus.ACCEPTED);
     }
 
     @GetMapping("/price")
-    public ResponseEntity<List<SimpleListingResponse>> getListingByPriceRange(@RequestParam Double minPrice, @RequestParam Double maxPrice, @RequestParam String objectType){
+    public ResponseEntity<PageResponse<SimpleListingResponse>> getListingByPriceRange(@RequestParam Double minPrice,
+            @RequestParam Double maxPrice, @RequestParam String objectType,
+            @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size){
         HttpHeaders header = new HttpHeaders();
         header.add("Minimum Price: ", minPrice.toString());
         header.add("Maximum Price: ", maxPrice.toString());
-        return new ResponseEntity<List<SimpleListingResponse>>(this.listingService.findListingByPriceRange(minPrice, maxPrice,objectType), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<PageResponse<SimpleListingResponse>>(
+                this.listingService.findListingByPriceRange(minPrice, maxPrice, objectType, PageRequests.of(page, size)), header, HttpStatus.ACCEPTED);
     }
 
     @GetMapping("/mine")
-    public ResponseEntity<List<SimpleListingResponse>> getMyListings(@AuthenticationPrincipal Long userId){
+    public ResponseEntity<PageResponse<SimpleListingResponse>> getMyListings(@AuthenticationPrincipal Long userId,
+            @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size){
         HttpHeaders header = new HttpHeaders();
         header.add("Listings For: ", userId.toString());
-        return new ResponseEntity<List<SimpleListingResponse>>(this.listingService.findListingsByUser(userId), header, HttpStatus.ACCEPTED);
+        return new ResponseEntity<PageResponse<SimpleListingResponse>>(
+                this.listingService.findListingsByUser(userId, PageRequests.of(page, size)), header, HttpStatus.ACCEPTED);
     }
 
     @GetMapping("/detailedListing/{listingId}")

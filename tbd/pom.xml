@@ -125,6 +125,13 @@
 		<artifactId>s3</artifactId>
 		<version>2.46.11</version>
 	</dependency>
+	<!-- Re-encodes uploads so EXIF (including GPS) never reaches the CDN, and applies the EXIF
+	     orientation first so phone photos do not come out sideways once the tag is gone. -->
+	<dependency>
+		<groupId>net.coobird</groupId>
+		<artifactId>thumbnailator</artifactId>
+		<version>0.4.20</version>
+	</dependency>
 	<dependency>
 		<groupId>io.awspring.cloud</groupId>
 		<artifactId>spring-cloud-aws-starter</artifactId>

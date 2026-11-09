@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -107,5 +109,23 @@ class ReviewServiceTest {
         assertThatThrownBy(() -> reviewService.createReview(100L, 999L, reviewRequest))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("Not authorized");
+    }
+    @Test
+    void findByStarsAsksTheDatabaseInsteadOfCallingItself() {
+        // It used to return this.findByStars(min, max), so any call was a StackOverflowError.
+        Review match = new Review();
+        when(reviewDAO.findByStarsBetween(3, 5)).thenReturn(List.of(match));
+
+        assertThat(reviewService.findByStars(3, 5)).containsExactly(match);
+    }
+
+    @Test
+    void findByStarsStillRejectsAnImpossibleRange() {
+        assertThatThrownBy(() -> reviewService.findByStars(4, 2))
+                .hasMessageContaining("Minimum can't be greater than the maximum");
+        assertThatThrownBy(() -> reviewService.findByStars(-1, 3))
+                .hasMessageContaining("Minimum can't be below zero");
+        assertThatThrownBy(() -> reviewService.findByStars(1, 9))
+                .hasMessageContaining("Maximum can't be greater than five");
     }
 }

@@ -5,10 +5,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.tbd.ResponseDTOS.PageResponse;
 import com.example.tbd.RequestDTOS.Message.SendMessageRequest;
 import com.example.tbd.ResponseDTOS.Message.CandidacyResponse;
 import com.example.tbd.ResponseDTOS.Message.ConversationSummaryResponse;
@@ -97,10 +99,15 @@ public class ConversationService {
                 candidate.getStatus(), canSend(candidate));
     }
 
-    public List<ConversationSummaryResponse> findConversationsByParticipant(Long userId){
+    public PageResponse<ConversationSummaryResponse> findConversationsByParticipant(Long userId, Pageable pageable){
+        return PageResponse.of(this.conversationDAO.findByParticipant(userId, pageable),
+                conversations -> summarise(conversations, userId));
+    }
+
+    private List<ConversationSummaryResponse> summarise(List<Conversation> conversations, Long userId){
         List<ConversationSummaryResponse> summaries = new ArrayList<>();
 
-        for(Conversation conversation : this.conversationDAO.findByParticipant(userId)){
+        for(Conversation conversation : conversations){
             Candidate candidate = conversation.getCandidate();
             User counterpart = counterpartOf(candidate, userId);
 
@@ -118,15 +125,24 @@ public class ConversationService {
         return summaries;
     }
 
-    /** Reading a thread marks it read for whoever opened it. */
-    public List<MessageResponse> findMessages(Long conversationId, Long userId){
+    /**
+     * Reading a thread marks it read for whoever opened it. The DAO returns newest first so that
+     * page 0 is the bottom of the thread; the slice is flipped back here so a page always reads
+     * oldest to newest, which is the order a conversation is rendered in.
+     */
+    public PageResponse<MessageResponse> findMessages(Long conversationId, Long userId, Pageable pageable){
         Conversation conversation = findByConversationId(conversationId);
         assertParticipant(conversation.getCandidate(), userId);
 
-        List<MessageResponse> messages = new ArrayList<>();
-        for(Message message : this.messageDAO.findByConversationId(conversationId)){
-            messages.add(toResponse(message));
-        }
+        PageResponse<MessageResponse> messages = PageResponse.of(
+                this.messageDAO.findByConversationId(conversationId, pageable),
+                newestFirst -> {
+                    List<MessageResponse> oldestFirst = new ArrayList<>();
+                    for(int i = newestFirst.size() - 1; i >= 0; i--){
+                        oldestFirst.add(toResponse(newestFirst.get(i)));
+                    }
+                    return oldestFirst;
+                });
 
         markReadFor(conversation, userId, LocalDateTime.now());
         this.conversationDAO.save(conversation);

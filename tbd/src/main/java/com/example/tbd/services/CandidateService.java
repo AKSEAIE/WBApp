@@ -6,9 +6,11 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.example.tbd.ResponseDTOS.Candidate.CandidateResponse;
+import com.example.tbd.ResponseDTOS.PageResponse;
 import com.example.tbd.enums.CandidateStatus;
 import com.example.tbd.mappers.CandidateMapper;
 import com.example.tbd.models.Candidate;
@@ -47,15 +49,26 @@ public class CandidateService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "You are not a candidate on this listing"));
     }
 
-    public List<CandidateResponse> findCandidatesByListingId(Long listingId){
-        return this.candidateMapper.ListEntityToResponse(this.candidateDAO.findByCandidateListing_ListingId(listingId));
+    public PageResponse<CandidateResponse> findCandidatesByListingId(Long listingId, Pageable pageable){
+        return PageResponse.of(this.candidateDAO.findByCandidateListing_ListingId(listingId, pageable),
+                this.candidateMapper::ListEntityToResponse);
     }
 
-    public List<CandidateResponse> findByName(Long listingId, String name){
+    public PageResponse<CandidateResponse> findByName(Long listingId, String name, Pageable pageable){
         if(!Validation.fullNameValidation(name)){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Incorrect name format");
         }
-        return this.candidateMapper.ListEntityToResponse(this.candidateDAO.findByName(listingId, name));
+        return PageResponse.of(this.candidateDAO.findByName(listingId, name, pageable),
+                this.candidateMapper::ListEntityToResponse);
+    }
+
+    /** Erasure only: every candidacy the user is a party to, which carries their threads with it. */
+    public List<Candidate> findAllCandidaciesOf(Long userId){
+        return this.candidateDAO.findAllByParticipant(userId);
+    }
+
+    public void deleteCandidates(List<Candidate> candidates){
+        this.candidateDAO.deleteAll(candidates);
     }
 
     public Candidate createCandidate(Long listingId, Long initiatorId){
