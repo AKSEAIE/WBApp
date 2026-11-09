@@ -1,0 +1,26 @@
+# TLS terminator and the only thing listening on the public interface.
+#
+# Caddy obtains and renews a Let's Encrypt certificate on its own, which matters more than
+# convenience here: Google OAuth refuses a non-HTTPS redirect URI for anything that is not
+# localhost, so without a real certificate sign-in simply does not work in production.
+
+{$API_DOMAIN} {
+	encode zstd gzip
+
+	# The app trusts X-Forwarded-For for rate limiting, which is only safe because this
+	# reverse_proxy overwrites it rather than passing through whatever the client sent.
+	reverse_proxy app:8080
+
+	log {
+		output stdout
+		format console
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

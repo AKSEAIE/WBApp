@@ -3,7 +3,6 @@ package com.example.tbd.services;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -74,19 +73,16 @@ public class ObjectImageService {
         }
         int displayOrderOffset = this.oImageDAO.findImageByObjectId(objectId).size();
         for(int i = 0; i<images.size(); i++){
-            try {//Create object image set it, then add to list, for batch save
-                // Re-encoded before it leaves the server, so nothing with EXIF reaches the CDN.
-                byte[] cleaned = this.imageSanitizer.sanitize(images.get(i));
+            // Re-encoded before it leaves the server, so nothing with EXIF reaches the CDN.
+            // The sanitizer raises 400 on anything that will not decode, which is also what
+            // used to be caught here as an IOException from reading the raw upload.
+            byte[] cleaned = this.imageSanitizer.sanitize(images.get(i));
 
-                ObjectImage newObjectImage = new ObjectImage();
-                newObjectImage.setObject(linkedObject);
-                newObjectImage.setDisplayOrder(displayOrderOffset + i + 1);
-                newObjectImage.setImageUrl(this.s3Service.addObject(objectId, cleaned));
-                objectImages.add(newObjectImage);
-            }
-             catch (IOException e) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read uploaded image: " + images.get(i).getOriginalFilename());
-            }
+            ObjectImage newObjectImage = new ObjectImage();
+            newObjectImage.setObject(linkedObject);
+            newObjectImage.setDisplayOrder(displayOrderOffset + i + 1);
+            newObjectImage.setImageUrl(this.s3Service.addObject(objectId, cleaned));
+            objectImages.add(newObjectImage);
         }
         this.oImageDAO.saveAll(objectImages);
         return "Images successfully added";

@@ -1,0 +1,70 @@
+# Single-box deployment: app, database and TLS terminator on one host.
+#
+# Secrets come from a root-owned .env sitting next to this file (chmod 600, never committed).
+# That file is written by the deploy, from whichever secret manager is the source of truth, so
+# the running app depends on a local file rather than on a remote service being reachable at
+# boot. See .env.example for the full list.
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # Deliberately not published to the host. The app reaches it over the compose network;
+    # nothing outside this box has any business opening a connection to it.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  app:
+    image: ${APP_IMAGE}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Overrides the .env default so the app addresses the database by its compose service
+      # name rather than localhost, which inside a container means the container itself.
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # Caddy sets X-Forwarded-For, so the rate limiter can trust it here. Off by default
+      # everywhere else, because without a proxy in front the client sets it themselves.
+      RATELIMIT_TRUST_PROXY: "true"
+    # Not published either: Caddy is the only way in, so there is no port that bypasses TLS.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data      # holds the issued certificates - losing this re-requests them
+      - caddy-config:/config
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

@@ -20,7 +20,10 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JWTService{
 
-    @Value("${JWTSecret}")
+    // Bound to the property rather than straight to the secret's name, so where the value comes
+    // from is a config concern. This read ${JWTSecret} directly, which tied the code to whatever
+    // key Secrets Manager happened to use and left jwt.secretkey defined but unread.
+    @Value("${jwt.secretkey}")
     private String jwtSecretKey;
 
     @Value("${jwt.secretkey.expiration}")
